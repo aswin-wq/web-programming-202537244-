@@ -1,0 +1,54 @@
+Search for `class=["']btn["']|close|×|&times;`
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\mvi\\AppData\\Roaming\\Code\\agentSessionData\\124b5c40-5aaa-4c9c-8773-7df25661122b\\attachments\\17d1adc9-8ec8-4c56-8849-fa23924f48d2\\Untitled-2.txt"
+}
+
+Search for `class=["'][^"']*\bbtn\b[^"']*["']|×|&times;`
+
+Ask User
+Completed with input: {
+  "message": "The attached Untitled-2 text is empty (0 lines), so I can’t identify the HTML file containing `<div class=\"btn\">`. Which file should I edit, or can you paste the HTML snippet into Untitled-2?",
+  "requestedSchema": {
+    "properties": {
+      "target": {
+        "type": "string",
+        "title": "Target file or HTML",
+        "description": "Enter the repository file path or paste the snippet here."
+      }
+    }
+  }
+}
+
+I’ll create a standalone Week 9 demo showing the real button, visible focus ring, Enter activation, and accessible close control.
+
+Edit 
+
+Ran terminal command: python -m http.server 5500
+
+Opened `Browser`
+
+Ran Playwright code
+Completed with input: await page.keyboard.press('Tab'); const first = await page.evaluate(() => document.activeElement?.id); await page.keyboard.press('Tab'); const second = await page.evaluate(() => document.activeElement?.id); const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outline); await page.keyboard.press('Enter'); await page.waitForTimeout(50); return {first, second, outline, status: await page.textContent('#status')};
+
+Ran Playwright code
+Completed with input: await page.reload(); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(50); return {activeElement: await page.evaluate(() => document.activeElement?.tagName), demoHidden: await page.isHidden('#demo')};
+
+Ran terminal command: python -c "from html.parser import HTMLParser; from pathlib import Path; p=Path('week9/keyboard-button.html'); HTMLParser().feed(p.read_text(encoding='utf-8')); print('valid parse', p.stat().st_size)"
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager status --short
+
+Stop Terminal Session
+Completed with input: {
+  "shellId": "30"
+}
+
+Created `week9/keyboard-button.html`.
+
+Verified:
+
+- Tab reaches the close button, then the action button.
+- Enter activates the action and updates the status.
+- Focus has a visible 4px yellow ring.
+- The close button has `aria-label="Close demo"` and can be activated by keyboard.
