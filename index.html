@@ -37,6 +37,23 @@
 
     a { color: inherit; }
 
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: 12px;
+      left: 12px;
+      padding: 10px 14px;
+      border: 2px solid var(--ink);
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 700;
+      transform: translateY(-160%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
     .page-shell {
       width: min(1120px, calc(100% - 48px));
       margin: 0 auto;
@@ -420,16 +437,17 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="page-shell">
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="Aswin Khanal home">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">A.</span>
         <span>ASWIN KHANAL</span>
       </a>
       <span class="top-note">A public index of work</span>
     </header>
 
-    <main id="top">
+    <main id="main-content" tabindex="-1">
       <section class="intro" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">WORK IN PROGRESS / OPEN ACCESS</p>
@@ -479,7 +497,7 @@
           </div>
           <div class="folder-grid" id="other-folders"></div>
         </section>
-        <p class="empty-state" id="empty-state">No folders match that search.</p>
+        <p class="empty-state" id="empty-state" role="status" aria-live="polite">No folders match that search.</p>
       </section>
     </main>
 
@@ -617,7 +635,7 @@
 
         const summary = document.createElement("summary");
         summary.className = "week-header";
-        summary.setAttribute("aria-label", `${folder.name}, toggle tasks`);
+        summary.removeAttribute("aria-label");
 
         const icon = document.createElement("span");
         icon.className = "folder-icon";
@@ -684,7 +702,6 @@
           card.href = folder.siteUrl || folder.url;
           card.target = "_blank";
           card.rel = "noopener noreferrer";
-          card.setAttribute("aria-label", `${folder.name}, opens in a new tab`);
         }
 
         const top = document.createElement("div");
