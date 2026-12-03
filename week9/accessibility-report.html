@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5b6475;
+      --paper: #f4f6fb;
+      --surface: #ffffff;
+      --line: #d9deea;
+      --accent: #3157c8;
+      --good: #176b3a;
+      --warn: #8a4b08;
+      --bad: #a12622;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      padding: clamp(24px, 5vw, 48px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.2;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    h2 {
+      margin-top: 40px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    a {
+      color: #2444a1;
+    }
+
+    a:focus-visible,
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .metric {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.8rem;
+    }
+
+    .status {
+      display: inline-block;
+      min-width: 7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pass {
+      color: var(--good);
+      background: #e7f6ed;
+    }
+
+    .review {
+      color: var(--warn);
+      background: #fff1d9;
+    }
+
+    .fail {
+      color: var(--bad);
+      background: #fdeaea;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef1f8;
+    }
+
+    code {
+      font-family: ui-monospace, monospace;
+    }
+
+    @media (max-width: 680px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      tr {
+        margin-bottom: 12px;
+        border: 1px solid var(--line);
+      }
+
+      td {
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      td:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        max-width: none;
+        background: white;
+      }
+
+      main {
+        border: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Web Programming - Week 9</p>
+      <h1>Accessibility Report</h1>
+      <p>
+        Audit target:
+        <a href="../index.html">Project Archive landing page</a>
+      </p>
+    </header>
+
+    <section aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Overview</h2>
+      <p>
+        This report records the accessibility checks performed on the project
+        archive. Automated checks help identify potential issues, but keyboard,
+        screen-reader, and manual visual checks remain necessary.
+      </p>
+
+      <div class="summary" aria-label="Audit summary">
+        <div class="metric">
+          <span>Page</span>
+          <strong>1</strong>
+          <span>target audited</span>
+        </div>
+        <div class="metric">
+          <span>Standard</span>
+          <strong>WCAG</strong>
+          <span>2.2 AA</span>
+        </div>
+        <div class="metric">
+          <span>Result</span>
+          <strong>Pending</strong>
+          <span>manual validation</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="scope-heading">
+      <h2 id="scope-heading">Scope and Method</h2>
+      <ul>
+        <li>Semantic HTML structure and document language</li>
+        <li>Keyboard navigation and visible focus indicators</li>
+        <li>Link text, image alternatives, and form labels</li>
+        <li>Text contrast, text resizing, and zoom reflow</li>
+        <li>Screen-reader headings, landmarks, and live status regions</li>
+        <li>Motion and reduced-motion behavior</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="findings-heading">
+      <h2 id="findings-heading">Findings</h2>
+      <table>
+        <caption>Accessibility findings and follow-up actions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Status</th>
+            <th scope="col">Evidence and action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Document language</td>
+            <td><span class="status pass">Pass</span></td>
+            <td>The target page declares <code>lang="en"</code>.</td>
+          </tr>
+          <tr>
+            <td>Page landmarks</td>
+            <td><span class="status pass">Pass</span></td>
+            <td>The target includes header, main, section, and footer regions.</td>
+          </tr>
+          <tr>
+            <td>Keyboard focus</td>
+            <td><span class="status review">Verify</span></td>
+            <td>
+              Navigate the complete page with only the keyboard. Confirm that
+              every interactive control has a visible and unclipped focus state.
+            </td>
+          </tr>
+          <tr>
+            <td>Search field</td>
+            <td><span class="status review">Verify</span></td>
+            <td>
+              Confirm that the search field has an accessible name and that
+              filtered-result changes are announced to assistive technology.
+            </td>
+          </tr>
+          <tr>
+            <td>Text and UI contrast</td>
+            <td><span class="status review">Verify</span></td>
+            <td>
+              Measure normal text, large text, focus states, and disabled states
+              against WCAG 2.2 AA contrast requirements.
+            </td>
+          </tr>
+          <tr>
+            <td>Small-screen reflow</td>
+            <td><span class="status review">Verify</span></td>
+            <td>
+              Test at 320 CSS pixels wide and at 400% browser zoom. Confirm that
+              content remains available without two-dimensional scrolling.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="testing-heading">
+      <h2 id="testing-heading">Testing Checklist</h2>
+      <form>
+        <fieldset>
+          <legend>Manual verification</legend>
+          <p><label><input type="checkbox"> Keyboard-only navigation completed</label></p>
+          <p><label><input type="checkbox"> Page zoom and text reflow completed</label></p>
+          <p><label><input type="checkbox"> Screen-reader navigation completed</label></p>
+          <p><label><input type="checkbox"> Automated axe or Lighthouse report recorded</label></p>
+          <p><label><input type="checkbox"> Findings resolved and retested</label></p>
+        </fieldset>
+      </form>
+    </section>
+
+    <section aria-labelledby="recommendations-heading">
+      <h2 id="recommendations-heading">Recommendations</h2>
+      <ol>
+        <li>Run an automated accessibility audit in Chromium and document the score.</li>
+        <li>Complete keyboard and screen-reader testing, then replace "Verify" entries with pass or fail findings.</li>
+        <li>For any failed result, record the affected element, WCAG criterion, impact, and fix.</li>
+        <li>Retest after changes and keep this report with the project submission.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p><strong>Report status:</strong> Prepared template; manual verification pending.</p>
+    </footer>
+  </main>
+</body>
+</html>
