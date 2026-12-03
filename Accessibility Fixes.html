@@ -1,0 +1,75 @@
+I’ll inspect the Week 9 structure and existing report patterns, then add or update the requested file in place.
+
+Find files matching `week9/**`
+
+Find files matching `**/*accessibility*`
+
+"Search" failed
+Tool execution failed: Search paths do not exist: week9
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\week9_1"
+}
+
+Find files matching `week9_1/**/*`
+
+Search for `report|accessibility|accessib`
+
+Ran terminal command: Get-ChildItem -LiteralPath '.\week9_1' -Force | Format-Table Name,Length,LastWriteTime
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\week8_1"
+}
+
+Read 
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\week8_2"
+}
+
+Read , lines 1 to 240
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\index.html",
+  "view_range": [
+    1,
+    240
+  ]
+}
+
+Find files matching `week*/**/*.html`
+
+Search for `week9|Week 9|9`
+
+Ran terminal command: git --no-pager status --short; git --no-pager branch --show-current
+
+Read , lines 1 to 220
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\week7\\booksearch.html",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read , lines 1 to 180
+Completed with input: {
+  "path": "C:\\Users\\mvi\\Desktop\\web programming\\web-programming-202537244-\\week6\\pokemon.html",
+  "view_range": [
+    1,
+    180
+  ]
+}
+
+Edit 
+
+Ran terminal command: python -c "from html.parser import HTMLParser; from pathlib import Path; p=Path('week9/accessibility-report.html'); HTMLParser().feed(p.read_text(encoding='utf-8')); print(p, p.stat().st_size, 'bytes')"
+
+Ran terminal command: git --no-pager diff --stat; git --no-pager diff -- week9/accessibility-report.html
+
+Created `week9/accessibility-report.html` with an accessibility audit template and manual testing checklist.
