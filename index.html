@@ -228,6 +228,35 @@
       border-left: 1px solid var(--line);
     }
 
+    .week-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 168px;
+      padding: 17px 17px 14px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      transition: background-color 160ms ease, transform 160ms ease;
+    }
+
+    .week-panel:hover {
+      background: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .week-panel summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .week-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .week-panel[open] .toggle-arrow {
+      transform: rotate(180deg);
+    }
+
     .folder-card {
       min-height: 168px;
       display: flex;
@@ -281,6 +310,68 @@
     .folder-card h3 { margin: 15px 0 auto; font-size: 17px; font-weight: 700; }
     .status { color: var(--muted); font-size: 9px; }
 
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .week-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .week-count {
+      color: var(--muted);
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .toggle-arrow {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1;
+      transition: transform 160ms ease;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .task-item {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+
+    .task-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .task-link::before {
+      content: "▸";
+      color: var(--coral);
+      font-size: 12px;
+    }
+
+    .task-link:hover {
+      text-decoration: underline;
+    }
+
     .arrow {
       color: var(--muted);
       font-size: 17px;
@@ -318,7 +409,7 @@
       .toolbar { align-items: flex-start; flex-direction: column; gap: 12px; }
       .search-wrap { width: 100%; }
       .folder-grid { grid-template-columns: 1fr; }
-      .folder-card { min-height: 135px; }
+      .folder-card, .week-panel { min-height: 135px; }
       .section-heading { flex-wrap: wrap; gap: 8px; }
       footer { flex-direction: column; }
     }
@@ -348,7 +439,7 @@
           <p>Browse weekly work and standalone folders. Each linked folder opens its files on GitHub.</p>
           <div class="count" aria-live="polite">
             <strong id="linked-count">0</strong>
-            <span>of 8 folders linked</span>
+            <span id="total-folders-label">of 9 folders linked</span>
           </div>
         </aside>
       </section>
@@ -371,9 +462,18 @@
           <div class="folder-grid" id="weekly-folders"></div>
         </section>
 
-        <section class="folder-section" aria-labelledby="collections-title">
+        <section class="folder-section" aria-labelledby="proposal-title">
           <div class="section-heading">
             <span class="section-index">02</span>
+            <h2 id="proposal-title">Proposal</h2>
+            <p>Project proposal</p>
+          </div>
+          <div class="folder-grid" id="proposal-folders"></div>
+        </section>
+
+        <section class="folder-section" aria-labelledby="collections-title">
+          <div class="section-heading">
+            <span class="section-index">03</span>
             <h2 id="collections-title">Other folders</h2>
             <p>Standalone collections</p>
           </div>
@@ -394,34 +494,57 @@
     const repoName = "web-programming-202537244-";
     const repoBranch = "main";
     const repoBaseUrl = `https://github.com/${repoOwner}/${repoName}`;
+    const repoSiteUrl = `https://aswin-wq.github.io/${repoName}/`;
+    const proposalUrl = "https://sushant0101n-gif.github.io/team-4-project/proposal/index.html";
 
     const fallbackFolders = {
       weekly: [
-        { name: "Week 01", url: `${repoBaseUrl}/tree/${repoBranch}/week1` },
-        { name: "Week 02", url: `${repoBaseUrl}/tree/${repoBranch}/week2` },
-        { name: "Week 03", url: `${repoBaseUrl}/tree/${repoBranch}/week3` },
-        { name: "Week 04", url: `${repoBaseUrl}/tree/${repoBranch}/week4` }
+        { name: "Week 01", path: "week1", url: `${repoBaseUrl}/tree/${repoBranch}/week1`, siteUrl: `${repoSiteUrl}week1/` },
+        { name: "Week 02", path: "week2", url: `${repoBaseUrl}/tree/${repoBranch}/week2`, siteUrl: `${repoSiteUrl}week2/` },
+        { name: "Week 03", path: "week3", url: `${repoBaseUrl}/tree/${repoBranch}/week3`, siteUrl: `${repoSiteUrl}week3/` },
+        { name: "Week 03.2", path: "week3_2", url: `${repoBaseUrl}/tree/${repoBranch}/week3_2`, siteUrl: `${repoSiteUrl}week3_2/` },
+        { name: "Week 04", path: "week4", url: `${repoBaseUrl}/tree/${repoBranch}/week4`, siteUrl: `${repoSiteUrl}week4/` },
+        { name: "Week 08.1", path: "week8_1", url: `${repoBaseUrl}/tree/${repoBranch}/week8_1`, siteUrl: `${repoSiteUrl}week8_1/` },
+        { name: "Week 08.2", path: "week8_2", url: `${repoBaseUrl}/tree/${repoBranch}/week8_2`, siteUrl: `${repoSiteUrl}week8_2/` }
       ],
       other: []
     };
 
     function formatFolderName(name) {
-      const cleaned = name.replace(/[-_]+/g, " ").trim();
-      return cleaned.replace(/\b\w/g, (char) => char.toUpperCase());
+      const trimmed = String(name).trim();
+      const normalized = trimmed.replace(/^week\s*/i, "Week ");
+      return normalized.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function getWeekSortKey(name) {
+      const match = String(name).match(/week\s*(\d+)(?:\s*[_-]?\s*(\d+))?/i);
+      const primary = Number(match?.[1] ?? Number.MAX_SAFE_INTEGER);
+      const secondary = Number(match?.[2] ?? 0);
+      return [primary, secondary];
     }
 
     function sortFolderNames(a, b) {
-      const aNum = Number(String(a.name).match(/(\d+)/)?.[1] ?? Number.MAX_SAFE_INTEGER);
-      const bNum = Number(String(b.name).match(/(\d+)/)?.[1] ?? Number.MAX_SAFE_INTEGER);
-      if (!Number.isNaN(aNum) && !Number.isNaN(bNum) && aNum !== bNum) return aNum - bNum;
-      return a.name.localeCompare(b.name);
+      const aKey = getWeekSortKey(a.name);
+      const bKey = getWeekSortKey(b.name);
+      if (aKey[0] !== bKey[0]) return aKey[0] - bKey[0];
+      return aKey[1] - bKey[1];
     }
 
     function toFolderEntry(name) {
       return {
         name: formatFolderName(name),
-        url: `${repoBaseUrl}/tree/${repoBranch}/${encodeURIComponent(name)}`
+        path: name,
+        url: `${repoBaseUrl}/tree/${repoBranch}/${encodeURIComponent(name)}`,
+        siteUrl: new URL(`${name}/`, repoSiteUrl).toString()
       };
+    }
+
+    function buildTaskUrl(folderPath, fileName) {
+      return new URL(`${folderPath}/${fileName}`, repoSiteUrl).toString();
+    }
+
+    function getTaskName(fileName) {
+      return fileName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
     }
 
     async function loadRepositoryFolders() {
@@ -443,29 +566,112 @@
         )].filter((name) => name && !name.startsWith(".") && name !== "node_modules");
 
         if (!topLevelFolders.length) {
-          return fallbackFolders;
+          return { ...fallbackFolders, tasksByFolder: {} };
         }
 
         const weekly = topLevelFolders
-          .filter((folder) => /^week\d+$/i.test(folder))
+          .filter((folder) => /^week\d+(?:[_-]\d+)*$/i.test(folder))
           .map(toFolderEntry)
           .sort(sortFolderNames);
 
         const other = topLevelFolders
-          .filter((folder) => !/^week\d+$/i.test(folder))
+          .filter((folder) => !/^week\d+(?:[_-]\d+)*$/i.test(folder))
           .map(toFolderEntry)
-          .sort(sortFolderNames);
+          .sort((a, b) => a.name.localeCompare(b.name));
 
-        return { weekly, other };
+        const tasksByFolder = {};
+        for (const folder of weekly) {
+          tasksByFolder[folder.path] = (data.tree || [])
+            .filter((entry) => entry.type === "blob" && entry.path.startsWith(`${folder.path}/`))
+            .map((entry) => {
+              const fileName = entry.path.split("/").pop();
+              return {
+                name: fileName,
+                label: getTaskName(fileName),
+                url: buildTaskUrl(folder.path, fileName)
+              };
+            })
+            .filter((task) => !task.name.includes("/") && !task.name.startsWith("."));
+        }
+
+        return { weekly, other, tasksByFolder };
       } catch (error) {
         console.warn("Falling back to static folder list:", error);
-        return fallbackFolders;
+        return { ...fallbackFolders, tasksByFolder: {} };
       }
     }
 
     function updateCount(allFolders) {
       const linkedCount = allFolders.filter((folder) => folder.url).length;
       document.querySelector("#linked-count").textContent = linkedCount;
+      document.querySelector("#total-folders-label").textContent = `of ${allFolders.length} folders linked`;
+    }
+
+    function renderWeekPanels(weekly, tasksByFolder) {
+      const container = document.getElementById("weekly-folders");
+      container.replaceChildren(...weekly.map((folder) => {
+        const panel = document.createElement("details");
+        panel.className = "week-panel";
+        panel.dataset.search = `${folder.name} ${folder.path} ${(tasksByFolder[folder.path] || []).map((task) => task.label).join(" ")}`.toLowerCase();
+        panel.open = true;
+
+        const summary = document.createElement("summary");
+        summary.className = "week-header";
+        summary.setAttribute("aria-label", `${folder.name}, toggle tasks`);
+
+        const icon = document.createElement("span");
+        icon.className = "folder-icon";
+        icon.setAttribute("aria-hidden", "true");
+
+        const titleWrap = document.createElement("div");
+        titleWrap.style.flex = "1";
+        const title = document.createElement("h3");
+        title.className = "week-title";
+        title.textContent = folder.name;
+
+        const count = document.createElement("span");
+        count.className = "week-count";
+        count.textContent = `${(tasksByFolder[folder.path] || []).length} tasks`;
+
+        const toggle = document.createElement("span");
+        toggle.className = "toggle-arrow";
+        toggle.setAttribute("aria-hidden", "true");
+        toggle.textContent = "⌃";
+
+        titleWrap.append(title);
+        summary.append(icon, titleWrap, count, toggle);
+
+        const tasks = tasksByFolder[folder.path] || [];
+        const taskList = document.createElement("ul");
+        taskList.className = "task-list";
+
+        if (!tasks.length) {
+          const emptyItem = document.createElement("li");
+          emptyItem.className = "task-item";
+          emptyItem.textContent = "No tasks yet";
+          emptyItem.style.color = "var(--muted)";
+          taskList.append(emptyItem);
+        } else {
+          for (const task of tasks) {
+            const item = document.createElement("li");
+            item.className = "task-item";
+
+            const link = document.createElement("a");
+            link.className = "task-link";
+            link.href = task.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.setAttribute("aria-label", `Open ${task.label}`);
+            link.textContent = task.label;
+
+            item.append(link);
+            taskList.append(item);
+          }
+        }
+
+        panel.append(summary, taskList);
+        return panel;
+      }));
     }
 
     function renderFolders(folders, containerId, groupLabel) {
@@ -475,10 +681,10 @@
         card.className = `folder-card${folder.url ? "" : " is-unlinked"}`;
         card.dataset.search = `${folder.name} ${groupLabel}`.toLowerCase();
         if (folder.url) {
-          card.href = folder.url;
+          card.href = folder.siteUrl || folder.url;
           card.target = "_blank";
           card.rel = "noopener noreferrer";
-          card.setAttribute("aria-label", `${folder.name}, opens on GitHub in a new tab`);
+          card.setAttribute("aria-label", `${folder.name}, opens in a new tab`);
         }
 
         const top = document.createElement("div");
@@ -514,17 +720,24 @@
     }
 
     async function initFolders() {
-      const { weekly, other } = await loadRepositoryFolders();
-      const allFolders = [...weekly, ...other];
+      const { weekly, other, tasksByFolder } = await loadRepositoryFolders();
+      const proposalFolder = {
+        name: "Proposal",
+        path: "proposal",
+        url: proposalUrl,
+        siteUrl: proposalUrl
+      };
+      const allFolders = [...weekly, ...other, proposalFolder];
 
-      renderFolders(weekly, "weekly-folders", "week");
+      renderWeekPanels(weekly, tasksByFolder);
+      renderFolders([proposalFolder], "proposal-folders", "proposal");
       renderFolders(other, "other-folders", "folder");
       updateCount(allFolders);
 
       const searchInput = document.querySelector("#folder-search");
       searchInput.addEventListener("input", (event) => {
         const query = event.target.value.trim().toLowerCase();
-        const cards = [...document.querySelectorAll(".folder-card")];
+        const cards = [...document.querySelectorAll(".folder-card, .week-panel")];
         let visibleCards = 0;
 
         for (const card of cards) {
