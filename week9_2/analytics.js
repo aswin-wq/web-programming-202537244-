@@ -1,0 +1,1 @@
+window.analyticsReadyAt = Date.now();

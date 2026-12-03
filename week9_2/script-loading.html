@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Non-Blocking Script Loading</title>
+  <script src="analytics.js" async></script>
+  <script src="app.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #172033;
+      background: #f3f6fb;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    main {
+      padding: 28px;
+      border: 1px solid #d6deeb;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    h1 { margin-top: 0; }
+
+    button {
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 7px;
+      background: #3157c8;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #d08b00;
+      outline-offset: 3px;
+    }
+
+    #status {
+      min-height: 1.5em;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Script Loading Demo</h1>
+    <p>
+      The app script is deferred until the HTML is parsed. The independent
+      analytics script loads asynchronously.
+    </p>
+    <button id="action-button" type="button">Run app action</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
