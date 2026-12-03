@@ -13,15 +13,13 @@
     }
 
     .img-placeholder {
-      display: flex;
+      display: block;
       width: 100%;
       height: 80px;
-      align-items: center;
-      justify-content: center;
       margin-bottom: 6px;
       border: 2px dashed #999;
       border-radius: 8px;
-      font-size: 24px;
+      object-fit: cover;
     }
 
     .label {
@@ -55,25 +53,33 @@
 <body>
   <h1>Image Alt Text Exercise</h1>
 
-  <div class="img-placeholder" style="background:#e0eaff" aria-hidden="true">🏫</div>
-  <img src="" alt="University campus building surrounded by trees" style="display:none">
+  <img
+    class="img-placeholder"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 160'%3E%3Crect width='640' height='160' rx='8' fill='%23e0eaff'/%3E%3Ctext x='320' y='105' text-anchor='middle' font-size='74'%3E%F0%9F%8F%AB%3C/text%3E%3C/svg%3E"
+    alt="Illustration of a university campus building"
+  >
   <p class="label">Image 1: Campus building photo (informational)</p>
 
-  <div class="img-placeholder" style="background:#f0fdf4" aria-hidden="true">〰️</div>
-  <img src="" alt="" style="display:none">
+  <img
+    class="img-placeholder"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 160'%3E%3Crect width='640' height='160' fill='%23f0fdf4'/%3E%3Cpath d='M0 80 Q80 20 160 80 T320 80 T480 80 T640 80' fill='none' stroke='%231a7f5a' stroke-width='12'/%3E%3C/svg%3E"
+    alt=""
+  >
   <p class="label">Image 2: Decorative wavy divider</p>
 
-  <div class="img-placeholder" style="background:#fef3c7" aria-hidden="true">🏫</div>
   <a href="/" aria-label="University homepage">
-    <img src="" alt="University homepage" style="display:none">
+    <img
+      class="img-placeholder"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 160'%3E%3Crect width='640' height='160' rx='8' fill='%23fef3c7'/%3E%3Ctext x='320' y='105' text-anchor='middle' font-size='74'%3E%F0%9F%8F%AB%3C/text%3E%3C/svg%3E"
+      alt="University homepage"
+    >
   </a>
   <p class="label">Image 3: University logo (inside a link to homepage)</p>
 
-  <div class="img-placeholder" style="background:#f5f0ff" aria-hidden="true">📊</div>
   <img
-    src=""
+    class="img-placeholder"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 160'%3E%3Crect width='640' height='160' fill='%23f5f0ff'/%3E%3Cpath d='M130 130V85h70v45zm105 0V55h70v75zm105 0V30h70v100z' fill='%233157c8'/%3E%3C/svg%3E"
     alt="Student enrollment increased from 1,200 in 2024 to 1,400 in 2025 and 1,476 in 2026."
-    style="display:none"
   >
   <p class="label">Image 4: Enrollment chart: 2024: 1,200 | 2025: 1,400 | 2026: 1,476 students</p>
 

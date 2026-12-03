@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 9.1 Accessibility Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5b6475;
+      --paper: #f4f6fb;
+      --surface: #fff;
+      --line: #d9deea;
+      --good: #176b3a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      padding: clamp(24px, 5vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    h1 { margin-top: 0; }
+    h2 { margin-top: 36px; }
+
+    a { color: #2444a1; }
+    a:focus-visible { outline: 3px solid #d08b00; outline-offset: 3px; }
+
+    .scores,
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .score,
+    figure {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .score {
+      padding: 18px;
+      background: #e7f6ed;
+      color: var(--good);
+    }
+
+    .score strong {
+      display: block;
+      font-size: 2rem;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      padding: 10px 12px;
+      background: #eef1f8;
+      font-weight: 700;
+    }
+
+    li { margin-bottom: 10px; }
+
+    @media (max-width: 600px) {
+      .scores,
+      .screenshots {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Web Programming - Week 9.1</p>
+      <h1>Accessibility Audit Report</h1>
+      <p>
+        Target:
+        <a href="../index.html">Project Archive landing page</a>
+      </p>
+    </header>
+
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">Lighthouse Results</h2>
+      <p>
+        The automated Lighthouse Accessibility score was 100 before and after
+        the fixes. The initial report identified one failing accessibility audit;
+        the final report has no failing audits.
+      </p>
+      <div class="scores" aria-label="Initial and final Lighthouse results">
+        <div class="score">
+          <strong>100</strong>
+          Initial Accessibility score (one failing audit)
+        </div>
+        <div class="score">
+          <strong>100</strong>
+          Final Accessibility score (zero failing audits)
+        </div>
+      </div>
+      <div class="screenshots">
+        <figure>
+          <img src="initial-accessibility-score.png" alt="Initial Lighthouse report showing Accessibility score 100">
+          <figcaption>Initial audit</figcaption>
+        </figure>
+        <figure>
+          <img src="final-accessibility-score.png" alt="Final Lighthouse report showing Accessibility score 100">
+          <figcaption>Final audit</figcaption>
+        </figure>
+      </div>
+      <p>
+        Full reports:
+        <a href="initial-lighthouse.html">Initial Lighthouse report</a>
+        ·
+        <a href="final-lighthouse.report.html">Final Lighthouse report</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="fixes-heading">
+      <h2 id="fixes-heading">Fixes Applied</h2>
+      <ol>
+        <li>
+          Removed conflicting accessible-name overrides from links and summary
+          controls so their accessible names include their visible text.
+        </li>
+        <li>
+          Added a keyboard-visible skip link that moves users directly to the
+          main content.
+        </li>
+        <li>
+          Marked the search no-results message as a polite live status so
+          assistive technology announces it when results change.
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="method-heading">
+      <h2 id="method-heading">Method and Scope</h2>
+      <p>
+        Lighthouse 13.7.0 was run in Chrome against the local project archive
+        with the Accessibility category only. This automated score does not
+        replace keyboard, screen-reader, contrast, and zoom testing.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
