@@ -565,6 +565,14 @@
       return fileName.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
     }
 
+    function isDisplayableTaskFile(fileName) {
+      return !fileName.includes("/")
+        && !fileName.startsWith(".")
+        && fileName.toLowerCase() !== "temp.txt"
+        && !/^(?:initial-lighthouse|final-lighthouse\.report)\.html$/i.test(fileName)
+        && /\.(?:html|txt)$/i.test(fileName);
+    }
+
     async function loadRepositoryFolders() {
       try {
         const response = await fetch(
@@ -602,14 +610,14 @@
           tasksByFolder[folder.path] = (data.tree || [])
             .filter((entry) => entry.type === "blob" && entry.path.startsWith(`${folder.path}/`))
             .map((entry) => {
-              const fileName = entry.path.split("/").pop();
+              const fileName = entry.path.slice(folder.path.length + 1);
               return {
                 name: fileName,
                 label: getTaskName(fileName),
                 url: buildTaskUrl(folder.path, fileName)
               };
             })
-            .filter((task) => !task.name.includes("/") && !task.name.startsWith("."));
+            .filter((task) => isDisplayableTaskFile(task.name));
         }
 
         return { weekly, other, tasksByFolder };
