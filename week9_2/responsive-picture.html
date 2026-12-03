@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A responsive campus hero image using WebP and JPEG fallbacks.">
+  <title>Responsive Campus Image</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #172033;
+      background: #f3f6fb;
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    main {
+      width: min(960px, calc(100% - 40px));
+      margin: 48px auto;
+      padding: clamp(20px, 5vw, 40px);
+      border: 1px solid #d6deeb;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    h1 {
+      margin-top: 0;
+      line-height: 1.15;
+    }
+
+    picture {
+      display: block;
+    }
+
+    .hero-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      color: #536176;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Welcome to campus</h1>
+    <p>
+      The hero image uses a responsive image set. Browsers that support WebP
+      can choose an appropriately sized WebP file; other browsers use the
+      JPEG fallback.
+    </p>
+
+    <figure>
+      <picture>
+        <source
+          type="image/webp"
+          srcset="images/campus-400.webp 400w, images/campus-800.webp 800w"
+          sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 80px), 880px"
+        >
+        <img
+          class="hero-image"
+          src="images/campus-800.jpg"
+          srcset="images/campus-400.jpg 400w, images/campus-800.jpg 800w"
+          sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) calc(100vw - 80px), 880px"
+          width="800"
+          height="450"
+          alt="Illustration of the university's main campus building among green trees."
+          fetchpriority="high"
+        >
+      </picture>
+      <figcaption>
+        Responsive delivery: 400w and 800w image variants, with a JPEG fallback.
+      </figcaption>
+    </figure>
+  </main>
+</body>
+</html>
