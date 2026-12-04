@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title id="title">Profile portrait placeholder</title>
+  <rect width="180" height="180" rx="90" fill="#d9eeea"/>
+  <circle cx="90" cy="68" r="31" fill="#0c6b62"/>
+  <path d="M32 166c5-34 28-53 58-53s53 19 58 53" fill="#0c6b62"/>
+</svg>
