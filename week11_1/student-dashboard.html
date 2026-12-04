@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - Week 11.1</title>
+  <link rel="stylesheet" href="student-dashboard.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function Card({ title, children }) {
+      const [show, setShow] = useState(true);
+
+      return (
+        <section className="card">
+          <div className="card-heading">
+            <h2>{title}</h2>
+            <button className="collapse-button" onClick={() => setShow(!show)}>
+              {show ? "Hide" : "Show"}
+              <span aria-hidden="true">{show ? " −" : " +"}</span>
+            </button>
+          </div>
+          {show && <div className="card-content">{children}</div>}
+        </section>
+      );
+    }
+
+    function App() {
+      const [name, setName] = useState("Aswin Khanal");
+      const [intro, setIntro] = useState("Computer Engineering Student - Gachon University");
+      const [topics, setTopics] = useState([
+        "React Components",
+        "Props and State",
+        "JavaScript"
+      ]);
+      const [newTopic, setNewTopic] = useState("");
+      const [tasks, setTasks] = useState([
+        { id: 1, text: "Build a student portfolio component", done: false },
+        { id: 2, text: "Practice reusable components and props", done: false },
+        { id: 3, text: "Learn React useState", done: true }
+      ]);
+      const [newTask, setNewTask] = useState("");
+      const [likes, setLikes] = useState(0);
+      const [dark, setDark] = useState(false);
+      const [editing, setEditing] = useState(false);
+
+      const completed = tasks.filter(task => task.done).length;
+
+      function addTopic() {
+        if (newTopic.trim() !== "") {
+          setTopics([...topics, newTopic]);
+          setNewTopic("");
+        }
+      }
+
+      function deleteTopic(index) {
+        setTopics(topics.filter((topic, i) => i !== index));
+      }
+
+      function addTask() {
+        if (newTask.trim() !== "") {
+          setTasks([...tasks, {
+            id: Date.now(),
+            text: newTask,
+            done: false
+          }]);
+          setNewTask("");
+        }
+      }
+
+      function toggleTask(id) {
+        setTasks(tasks.map(task =>
+          task.id === id ? { ...task, done: !task.done } : task
+        ));
+      }
+
+      function deleteTask(id) {
+        setTasks(tasks.filter(task => task.id !== id));
+      }
+
+      function reset() {
+        setName("Aswin Khanal");
+        setIntro("Computer Engineering Student - Gachon University");
+        setTopics(["React Components", "Props and State", "JavaScript"]);
+        setTasks([
+          { id: 1, text: "Build a student portfolio component", done: false },
+          { id: 2, text: "Practice reusable components and props", done: false },
+          { id: 3, text: "Learn React useState", done: true }
+        ]);
+        setLikes(0);
+        setNewTopic("");
+        setNewTask("");
+      }
+
+      return (
+        <main className={`app-shell${dark ? " dark" : ""}`}>
+          <header className="profile-header">
+            <div className="profile-copy">
+              <p className="eyebrow">Student workspace</p>
+              <h1>{name}</h1>
+              <p className="profile-intro">{intro}</p>
+            </div>
+            <div className="header-actions">
+              <button className="button button-quiet" onClick={() => setDark(!dark)}>
+                {dark ? "☀️ Light Mode" : "🌙 Dark Mode"}
+              </button>
+              <button className="button button-primary" onClick={() => setEditing(!editing)}>
+                {editing ? "Close Editor" : "Edit Profile"}
+              </button>
+            </div>
+          </header>
+
+          {editing && (
+            <section className="card editor-card">
+              <div className="card-heading">
+                <h2>Edit Profile</h2>
+              </div>
+              <div className="edit-fields">
+                <label>
+                  <span>Name</span>
+                  <input
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    placeholder="Enter your name"
+                  />
+                </label>
+                <label>
+                  <span>Introduction</span>
+                  <input
+                    value={intro}
+                    onChange={e => setIntro(e.target.value)}
+                    placeholder="Enter introduction"
+                  />
+                </label>
+              </div>
+            </section>
+          )}
+
+          <section className="dashboard-grid" aria-label="Student dashboard">
+            <Card title="📚 My Lecture Topics">
+              <ul className="topic-list">
+                {topics.map((topic, index) => (
+                  <li className="topic-item" key={index}>
+                    <span>{topic}</span>
+                    <button className="button button-danger" onClick={() => deleteTopic(index)}>
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="inline-form">
+                <input
+                  value={newTopic}
+                  onChange={e => setNewTopic(e.target.value)}
+                  placeholder="Add a new topic"
+                />
+                <button className="button button-primary" onClick={addTopic}>Add Topic</button>
+              </div>
+              <p className="card-note">Total Topics: {topics.length}</p>
+            </Card>
+
+            <Card title="📝 My Homework">
+              <p className="completion-label">Completed: <strong>{completed} / {tasks.length}</strong></p>
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label="Homework completion"
+                aria-valuemin="0"
+                aria-valuemax={tasks.length}
+                aria-valuenow={completed}
+              >
+                <div
+                  className="bar"
+                  style={{
+                    width: tasks.length
+                      ? (completed / tasks.length * 100) + "%"
+                      : "0%"
+                  }}
+                ></div>
+              </div>
+
+              <ul className="task-list">
+                {tasks.map(task => (
+                  <li className={`task-item${task.done ? " is-done" : ""}`} key={task.id}>
+                    <label className="task-label">
+                      <input
+                        type="checkbox"
+                        checked={task.done}
+                        onChange={() => toggleTask(task.id)}
+                      />
+                      <span>{task.text}</span>
+                    </label>
+                    <button className="button button-danger" onClick={() => deleteTask(task.id)}>
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="inline-form">
+                <input
+                  value={newTask}
+                  onChange={e => setNewTask(e.target.value)}
+                  placeholder="Add new homework"
+                />
+                <button className="button button-primary" onClick={addTask}>Add Homework</button>
+              </div>
+
+              <p className={`status${tasks.length > 0 && completed === tasks.length ? " complete" : ""}`}>
+                {tasks.length > 0 && completed === tasks.length
+                  ? "All homework completed! 🎉"
+                  : "Keep working! 💪"}
+              </p>
+            </Card>
+
+            <Card title="❤️ My Activity">
+              <div className="activity-content">
+                <div>
+                  <p className="activity-label">Support my work</p>
+                  <p className="like-count">{likes}</p>
+                  <p className="card-note">people appreciate your progress</p>
+                </div>
+                <div className="activity-actions">
+                  <button className="button button-primary" onClick={() => setLikes(likes + 1)}>
+                    ❤️ Like
+                  </button>
+                  <button className="button button-quiet" onClick={() => setLikes(0)}>
+                    Reset Likes
+                  </button>
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          <footer className="page-footer">
+            <span>Keep learning, one step at a time.</span>
+            <button className="button button-danger" onClick={reset}>Reset Everything</button>
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
