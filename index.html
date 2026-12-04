@@ -523,7 +523,8 @@
         { name: "Week 03.2", path: "week3_2", url: `${repoBaseUrl}/tree/${repoBranch}/week3_2`, siteUrl: `${repoSiteUrl}week3_2/` },
         { name: "Week 04", path: "week4", url: `${repoBaseUrl}/tree/${repoBranch}/week4`, siteUrl: `${repoSiteUrl}week4/` },
         { name: "Week 08.1", path: "week8_1", url: `${repoBaseUrl}/tree/${repoBranch}/week8_1`, siteUrl: `${repoSiteUrl}week8_1/` },
-        { name: "Week 08.2", path: "week8_2", url: `${repoBaseUrl}/tree/${repoBranch}/week8_2`, siteUrl: `${repoSiteUrl}week8_2/` }
+        { name: "Week 08.2", path: "week8_2", url: `${repoBaseUrl}/tree/${repoBranch}/week8_2`, siteUrl: `${repoSiteUrl}week8_2/` },
+        { name: "Week 10.2", path: "week10_2", url: `${repoBaseUrl}/tree/${repoBranch}/week10_2`, siteUrl: `${repoSiteUrl}week10_2/` }
       ],
       other: []
     };
@@ -620,10 +621,31 @@
             .filter((task) => isDisplayableTaskFile(task.name));
         }
 
+        const week10Two = weekly.find((folder) => folder.path === "week10_2");
+        if (week10Two) {
+          tasksByFolder[week10Two.path] = [
+            ...(tasksByFolder[week10Two.path] || []),
+            {
+              name: "booksearch",
+              label: "Booksearch",
+              url: "https://aswin-wq.github.io/webpro-book-search/"
+            }
+          ];
+        }
+
         return { weekly, other, tasksByFolder };
       } catch (error) {
         console.warn("Falling back to static folder list:", error);
-        return { ...fallbackFolders, tasksByFolder: {} };
+        return {
+          ...fallbackFolders,
+          tasksByFolder: {
+            week10_2: [{
+              name: "booksearch",
+              label: "Booksearch",
+              url: "https://aswin-wq.github.io/webpro-book-search/"
+            }]
+          }
+        };
       }
     }
 
