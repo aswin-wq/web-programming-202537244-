@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Router Practice Exercises | Week 13.2</title>
+  <link rel="stylesheet" href="react-router-practice-exercises.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <p class="eyebrow">Week 13.2 · Web Programming</p>
+      <h1>React Router Practice Exercises</h1>
+      <p>Review navigation, route parameters, redirects, and nested layouts.</p>
+    </header>
+
+    <section class="exercise" aria-labelledby="exercise-1">
+      <div class="exercise-number">01</div>
+      <div class="exercise-content">
+        <h2 id="exercise-1">Client-side navigation</h2>
+        <p class="question">
+          What does <code>&lt;Link to="/profile"&gt;</code> do differently
+          from <code>&lt;a href="/profile"&gt;</code> in a React SPA?
+        </p>
+        <div class="answer">
+          <p>
+            <strong><code>&lt;Link&gt;</code></strong> uses React Router to navigate
+            without reloading the entire browser page. It updates the URL and
+            renders the matched component while preserving the application state.
+          </p>
+          <p>
+            <strong><code>&lt;a href&gt;</code></strong> performs normal browser
+            navigation. It requests the page again and reloads the application,
+            which can cause React state to be lost.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-2">
+      <div class="exercise-number">02</div>
+      <div class="exercise-content">
+        <h2 id="exercise-2">Read route parameters</h2>
+        <p class="question">
+          For the route <code>/products/:productId/reviews/:reviewId</code>,
+          write the <code>useParams</code> call to read both parameters.
+        </p>
+        <div class="answer">
+          <pre><code>import { useParams } from "react-router-dom";
+
+function ReviewDetail() {
+  const { productId, reviewId } = useParams();
+
+  return (
+    &lt;h2&gt;
+      Review {reviewId} for Product {productId}
+    &lt;/h2&gt;
+  );
+}</code></pre>
+          <p class="note">
+            <strong>Note:</strong> <code>useParams()</code> returns route parameters
+            as strings. Use <code>Number(productId)</code> if a number is needed.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-3">
+      <div class="exercise-number">03</div>
+      <div class="exercise-content">
+        <h2 id="exercise-3">Redirect after submission</h2>
+        <p class="question">
+          After a form submission succeeds, redirect to <code>/success</code>
+          and prevent the Back button from returning to the form. What navigation
+          call do you make?
+        </p>
+        <div class="answer">
+          <pre><code>const navigate = useNavigate();
+
+// After successful form submission:
+navigate("/success", { replace: true });</code></pre>
+          <p>
+            The <code>replace: true</code> option replaces the current history entry
+            instead of adding a new one. Pressing Back skips the replaced form page.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-4">
+      <div class="exercise-number">04</div>
+      <div class="exercise-content">
+        <h2 id="exercise-4">Nested route layouts</h2>
+        <p class="question">
+          What is the purpose of the <code>&lt;Outlet /&gt;</code> component,
+          and where does it go?
+        </p>
+        <div class="answer">
+          <p>
+            <code>&lt;Outlet /&gt;</code> is a placeholder in a parent layout
+            component. It displays the component for the matched child route.
+          </p>
+          <p>
+            Place it inside the layout, usually between the navigation bar and
+            footer. When a child route matches the URL, its component appears
+            where <code>&lt;Outlet /&gt;</code> is placed.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Web Programming · Week 13.2</span>
+      <span>React Router practice</span>
+    </footer>
+  </main>
+</body>
+</html>
