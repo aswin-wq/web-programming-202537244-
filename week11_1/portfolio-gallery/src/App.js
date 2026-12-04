@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import './App.css';
 import FilterBar from './components/FilterBar';
+import ProductCard from './components/ProductCard';
 import ProjectList from './components/ProjectList';
 
 const projects = [
@@ -46,6 +47,16 @@ function App() {
         <h1>Portfolio Gallery</h1>
         <p className="subtitle">A collection of web projects and class assignments.</p>
       </header>
+
+      <section className="product-showcase" aria-labelledby="product-showcase-title">
+        <h2 id="product-showcase-title">Product Card Challenge</h2>
+        <ProductCard
+          name="Wireless Earbuds"
+          price={89000}
+          rating={4.5}
+          inStock={true}
+        />
+      </section>
 
       <FilterBar
         technologies={technologies}
