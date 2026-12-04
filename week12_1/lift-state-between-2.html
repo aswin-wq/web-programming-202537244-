@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lift State Between 2 | Week 12.1</title>
+  <link rel="stylesheet" href="lift-state-between-2.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function PlayerScore({
+      name,
+      avatar,
+      score,
+      isWinner,
+      onIncrement,
+      onDecrement
+    }) {
+      return (
+        <section className={`player-card${isWinner ? " winner" : ""}`} aria-label={`${name} scoreboard`}>
+          <div className="avatar" aria-hidden="true">{avatar}</div>
+          <h2>{name}</h2>
+          <output className="score" aria-label={`${name} score`}>{score}</output>
+          <div className="score-controls">
+            <button
+              type="button"
+              className="minus"
+              onClick={onDecrement}
+              disabled={score === 0}
+              aria-label={`Decrease ${name} score`}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="plus"
+              onClick={onIncrement}
+              aria-label={`Increase ${name} score`}
+            >
+              +
+            </button>
+          </div>
+          {isWinner && <span className="winner-label">Leading player</span>}
+        </section>
+      );
+    }
+
+    function ScoreBoard() {
+      const [scores, setScores] = useState([0, 0]);
+      const [round, setRound] = useState(1);
+      const [history, setHistory] = useState([]);
+      const total = scores[0] + scores[1];
+      const leader = scores[0] > scores[1]
+        ? "Player 1"
+        : scores[1] > scores[0]
+          ? "Player 2"
+          : "Tie game";
+
+      function updateScore(playerIndex, amount) {
+        setScores(previous =>
+          previous.map((score, index) =>
+            index === playerIndex ? Math.max(0, score + amount) : score
+          )
+        );
+
+        setHistory(previous => [
+          `${playerIndex === 0 ? "Player 1" : "Player 2"} ${
+            amount > 0 ? "gained" : "lost"
+          } ${Math.abs(amount)} point${Math.abs(amount) === 1 ? "" : "s"}`,
+          ...previous
+        ].slice(0, 5));
+      }
+
+      function resetGame() {
+        setScores([0, 0]);
+        setRound(1);
+        setHistory([]);
+      }
+
+      return (
+        <main className="dashboard">
+          <header className="page-header">
+            <p className="eyebrow">Week 12.1 · React state</p>
+            <h1>Lift State Between 2</h1>
+            <p className="subtitle">
+              Score data lives in the parent and is shared with both player cards through props.
+            </p>
+          </header>
+
+          <section className="total-panel" aria-label="Game summary">
+            <span className="total-label">Combined score</span>
+            <strong className="total-score" aria-live="polite">{total}</strong>
+            <div className="game-meta">
+              <span>Round {round}</span>
+              <span className="meta-divider" aria-hidden="true">·</span>
+              <span>{leader}</span>
+            </div>
+          </section>
+
+          <div className="players">
+            <PlayerScore
+              name="Player 1"
+              avatar="🧑‍💻"
+              score={scores[0]}
+              isWinner={scores[0] > scores[1]}
+              onIncrement={() => updateScore(0, 1)}
+              onDecrement={() => updateScore(0, -1)}
+            />
+            <PlayerScore
+              name="Player 2"
+              avatar="🎮"
+              score={scores[1]}
+              isWinner={scores[1] > scores[0]}
+              onIncrement={() => updateScore(1, 1)}
+              onDecrement={() => updateScore(1, -1)}
+            />
+          </div>
+
+          <section className="round-panel" aria-label="Round controls">
+            <div>
+              <h2>Game controls</h2>
+              <p>Current round: <strong>{round}</strong></p>
+            </div>
+            <button
+              type="button"
+              className="next-round"
+              onClick={() => setRound(previous => previous + 1)}
+            >
+              Next round <span aria-hidden="true">→</span>
+            </button>
+          </section>
+
+          <section className="history-panel" aria-label="Recent score activity">
+            <div className="history-heading">
+              <h2>Recent activity</h2>
+              <span>Last 5 updates</span>
+            </div>
+            {history.length === 0 ? (
+              <p className="empty-history">No score changes yet. Start the game!</p>
+            ) : (
+              <ul>
+                {history.map((item, index) => (
+                  <li key={`${item}-${index}`}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <footer className="page-footer">
+            <span>Ready for another match?</span>
+            <button type="button" className="reset" onClick={resetGame}>
+              Reset game
+            </button>
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ScoreBoard />);
+  </script>
+</body>
+</html>
