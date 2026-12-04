@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Step Registration | Week 13.1</title>
+  <link rel="stylesheet" href="multi-step-registration.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const initialData = {
+      name: "",
+      email: "",
+      username: "",
+      password: "",
+      confirmPassword: "",
+      role: "Student",
+      notifications: false
+    };
+    const roleOptions = ["Student", "Teaching assistant", "Instructor", "Family member", "Staff"];
+
+    function validateStep(step, data) {
+      const errors = {};
+
+      if (step === 1) {
+        if (data.name.trim().length < 2) {
+          errors.name = "Enter a name with at least 2 characters.";
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+          errors.email = "Enter a valid email address.";
+        }
+      }
+
+      if (step === 2) {
+        if (data.username.trim().length < 3 || /\s/.test(data.username)) {
+          errors.username = "Use at least 3 characters with no spaces.";
+        }
+        if (data.password.length < 8) {
+          errors.password = "Use a password with at least 8 characters.";
+        }
+        if (data.confirmPassword !== data.password) {
+          errors.confirmPassword = "The passwords do not match.";
+        }
+      }
+
+      return errors;
+    }
+
+    function Registration() {
+      const [step, setStep] = useState(1);
+      const [data, setData] = useState(initialData);
+      const [errors, setErrors] = useState({});
+      const [complete, setComplete] = useState(false);
+
+      function updateField(event) {
+        const { name, value, type, checked } = event.target;
+        setData(previous => ({
+          ...previous,
+          [name]: type === "checkbox" ? checked : value
+        }));
+        setErrors(previous => {
+          const next = { ...previous };
+          delete next[name];
+          if (name === "password") delete next.confirmPassword;
+          return next;
+        });
+      }
+
+      function handleSubmit(event) {
+        event.preventDefault();
+        const stepErrors = validateStep(step, data);
+        setErrors(stepErrors);
+
+        const firstInvalid = Object.keys(stepErrors)[0];
+        if (firstInvalid) {
+          const control = document.getElementById(firstInvalid);
+          if (control) control.focus();
+          return;
+        }
+
+        if (step < 3) {
+          setStep(current => current + 1);
+          return;
+        }
+
+        setComplete(true);
+      }
+
+      function goBack() {
+        setErrors({});
+        setStep(current => Math.max(1, current - 1));
+      }
+
+      function startOver() {
+        setData(initialData);
+        setErrors({});
+        setStep(1);
+        setComplete(false);
+      }
+
+      if (complete) {
+        return (
+          <main className="page">
+            <section className="success-card" role="status">
+              <span className="success-icon" aria-hidden="true">✓</span>
+              <p className="eyebrow">Registration complete</p>
+              <h1>Welcome, {data.name.trim()}!</h1>
+              <p>Your registration details have been reviewed and submitted in this demo.</p>
+              <div className="success-actions">
+                <button type="button" className="back-button" onClick={() => setComplete(false)}>
+                  Review details
+                </button>
+                <button type="button" className="primary-button" onClick={startOver}>
+                  Start another
+                </button>
+              </div>
+              <p className="privacy-note">This practice form does not send your information to a server.</p>
+            </section>
+          </main>
+        );
+      }
+
+      const progress = Math.round((step / 3) * 100);
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 13.1 · Form flow</p>
+            <h1>Create your account</h1>
+            <p>Complete each section, check your details, and finish registration.</p>
+          </header>
+
+          <section className="registration-card" aria-label="Multi-step registration">
+            <div className="progress-info">
+              <span>Step {step} of 3</span>
+              <span>{progress}% complete</span>
+            </div>
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-label="Registration progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow={progress}
+            >
+              <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+            </div>
+
+            <div className="step-indicators" aria-label={`Current step ${step}`}>
+              {[1, 2, 3].map(number => (
+                <div className={`step-indicator${number <= step ? " active" : ""}`} key={number}>
+                  <span>{number < step ? "✓" : number}</span>
+                  <small>{number === 1 ? "Personal" : number === 2 ? "Account" : "Review"}</small>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleSubmit} noValidate>
+              {step === 1 && (
+                <section className="step-panel" aria-labelledby="personal-heading">
+                  <div className="step-heading">
+                    <span className="step-icon" aria-hidden="true">01</span>
+                    <div>
+                      <h2 id="personal-heading">Personal details</h2>
+                      <p>How should we address you?</p>
+                    </div>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="name">Full name</label>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      value={data.name}
+                      onChange={updateField}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? "name-error" : undefined}
+                      placeholder="e.g. Alex Morgan"
+                    />
+                    {errors.name && <p className="field-error" id="name-error">{errors.name}</p>}
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="email">Email address</label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={data.email}
+                      onChange={updateField}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? "email-error" : undefined}
+                      placeholder="you@example.com"
+                    />
+                    {errors.email && <p className="field-error" id="email-error">{errors.email}</p>}
+                  </div>
+                </section>
+              )}
+
+              {step === 2 && (
+                <section className="step-panel" aria-labelledby="account-heading">
+                  <div className="step-heading">
+                    <span className="step-icon" aria-hidden="true">02</span>
+                    <div>
+                      <h2 id="account-heading">Account details</h2>
+                      <p>Choose your sign-in details.</p>
+                    </div>
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="username">Username</label>
+                    <input
+                      id="username"
+                      name="username"
+                      type="text"
+                      autoComplete="username"
+                      value={data.username}
+                      onChange={updateField}
+                      aria-invalid={Boolean(errors.username)}
+                      aria-describedby={errors.username ? "username-hint username-error" : "username-hint"}
+                      placeholder="At least 3 characters"
+                    />
+                    <p className="field-hint" id="username-hint">Spaces are not allowed.</p>
+                    {errors.username && <p className="field-error" id="username-error">{errors.username}</p>}
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="password">Password</label>
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      value={data.password}
+                      onChange={updateField}
+                      aria-invalid={Boolean(errors.password)}
+                      aria-describedby={errors.password ? "password-hint password-error" : "password-hint"}
+                      placeholder="At least 8 characters"
+                    />
+                    <p className="field-hint" id="password-hint">Use 8 or more characters.</p>
+                    {errors.password && <p className="field-error" id="password-error">{errors.password}</p>}
+                  </div>
+
+                  <div className="form-field">
+                    <label htmlFor="confirmPassword">Confirm password</label>
+                    <input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      type="password"
+                      autoComplete="new-password"
+                      value={data.confirmPassword}
+                      onChange={updateField}
+                      aria-invalid={Boolean(errors.confirmPassword)}
+                      aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
+                      placeholder="Enter the password again"
+                    />
+                    {errors.confirmPassword && (
+                      <p className="field-error" id="confirmPassword-error">{errors.confirmPassword}</p>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {step === 3 && (
+                <section className="step-panel" aria-labelledby="review-heading">
+                  <div className="step-heading">
+                    <span className="step-icon" aria-hidden="true">03</span>
+                    <div>
+                      <h2 id="review-heading">Preferences & review</h2>
+                      <p>Choose a role and check the information before finishing.</p>
+                    </div>
+                  </div>
+
+                  <fieldset className="role-fieldset">
+                    <legend>Your role</legend>
+                    <div className="role-grid">
+                      {roleOptions.map(role => (
+                        <label className={`role-choice${data.role === role ? " selected" : ""}`} key={role}>
+                          <input
+                            type="radio"
+                            name="role"
+                            value={role}
+                            checked={data.role === role}
+                            onChange={updateField}
+                          />
+                          <span>{role}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <label className="notification-choice">
+                    <input
+                      type="checkbox"
+                      name="notifications"
+                      checked={data.notifications}
+                      onChange={updateField}
+                    />
+                    <span>
+                      <strong>Send me product updates</strong>
+                      <small>You can change this preference later.</small>
+                    </span>
+                  </label>
+
+                  <div className="review-box">
+                    <div className="review-heading">
+                      <h3>Review your details</h3>
+                      <span>Passwords are hidden</span>
+                    </div>
+                    <dl>
+                      <div><dt>Name</dt><dd>{data.name.trim()}</dd></div>
+                      <div><dt>Email</dt><dd>{data.email}</dd></div>
+                      <div><dt>Username</dt><dd>{data.username}</dd></div>
+                      <div><dt>Password</dt><dd>••••••••</dd></div>
+                      <div><dt>Role</dt><dd>{data.role}</dd></div>
+                      <div><dt>Product updates</dt><dd>{data.notifications ? "Opted in" : "Not selected"}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              )}
+
+              <div className="form-actions">
+                {step > 1 && (
+                  <button type="button" className="back-button" onClick={goBack}>
+                    Back
+                  </button>
+                )}
+                <button type="submit" className="primary-button">
+                  {step < 3 ? "Continue" : "Complete registration"}
+                  {step < 3 && <span aria-hidden="true">→</span>}
+                </button>
+              </div>
+            </form>
+
+            <p className="privacy-note">Your details stay in this demo page and are not sent to a server.</p>
+          </section>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Registration />);
+  </script>
+</body>
+</html>
