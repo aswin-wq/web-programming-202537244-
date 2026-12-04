@@ -3,22 +3,43 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Product Card - Week 11.1</title>
+    <title>Product Cards - Week 11.1</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <main class="page">
       <p class="eyebrow">Week 11.1</p>
-      <h1>Product Card</h1>
+      <h1>Product Catalog</h1>
+      <p class="intro">Browse our featured products and check their ratings and availability.</p>
 
-      <article class="product-card">
-        <div class="product-info">
-          <h2>Wireless Earbuds</h2>
-          <p class="price">₩89,000</p>
-          <p class="rating" aria-label="Rating: 4.5 out of 5 stars">4.5 / 5 stars</p>
-        </div>
-        <p class="stock-status">In Stock</p>
-      </article>
+      <section class="product-grid" aria-label="Products">
+        <article class="product-card">
+          <div class="product-info">
+            <h2>Wireless Earbuds</h2>
+            <p class="price">₩89,000</p>
+            <p class="rating" aria-label="Rating: 4.5 out of 5 stars">4.5 / 5 stars</p>
+          </div>
+          <p class="stock-status">In Stock</p>
+        </article>
+
+        <article class="product-card">
+          <div class="product-info">
+            <h2>Smart Watch</h2>
+            <p class="price">₩159,000</p>
+            <p class="rating" aria-label="Rating: 4.8 out of 5 stars">4.8 / 5 stars</p>
+          </div>
+          <p class="stock-status">In Stock</p>
+        </article>
+
+        <article class="product-card">
+          <div class="product-info">
+            <h2>Bluetooth Speaker</h2>
+            <p class="price">₩69,000</p>
+            <p class="rating" aria-label="Rating: 4.2 out of 5 stars">4.2 / 5 stars</p>
+          </div>
+          <p class="stock-status out-of-stock">Out of Stock</p>
+        </article>
+      </section>
     </main>
   </body>
 </html>
