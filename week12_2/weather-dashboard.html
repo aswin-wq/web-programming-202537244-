@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Dashboard | Week 12.2</title>
+  <link rel="stylesheet" href="weather-dashboard.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useState } = React;
+
+    const geocodingUrl = "https://geocoding-api.open-meteo.com/v1/search";
+    const forecastUrl = "https://api.open-meteo.com/v1/forecast";
+
+    class WeatherError extends Error {}
+
+    const weatherDescriptions = {
+      0: { label: "Clear sky", icon: "☀️" },
+      1: { label: "Mostly clear", icon: "🌤️" },
+      2: { label: "Partly cloudy", icon: "⛅" },
+      3: { label: "Overcast", icon: "☁️" },
+      45: { label: "Fog", icon: "🌫️" },
+      48: { label: "Rime fog", icon: "🌫️" },
+      51: { label: "Light drizzle", icon: "🌦️" },
+      53: { label: "Drizzle", icon: "🌧️" },
+      55: { label: "Heavy drizzle", icon: "🌧️" },
+      56: { label: "Freezing drizzle", icon: "🌧️" },
+      57: { label: "Heavy freezing drizzle", icon: "🌧️" },
+      61: { label: "Light rain", icon: "🌦️" },
+      63: { label: "Rain", icon: "🌧️" },
+      65: { label: "Heavy rain", icon: "🌧️" },
+      66: { label: "Freezing rain", icon: "🌧️" },
+      67: { label: "Heavy freezing rain", icon: "🌧️" },
+      71: { label: "Light snow", icon: "🌨️" },
+      73: { label: "Snow", icon: "🌨️" },
+      75: { label: "Heavy snow", icon: "❄️" },
+      77: { label: "Snow grains", icon: "🌨️" },
+      80: { label: "Rain showers", icon: "🌦️" },
+      81: { label: "Showers", icon: "🌧️" },
+      82: { label: "Heavy showers", icon: "⛈️" },
+      85: { label: "Light snow showers", icon: "🌨️" },
+      86: { label: "Heavy snow showers", icon: "❄️" },
+      95: { label: "Thunderstorm", icon: "⛈️" },
+      96: { label: "Thunderstorm with hail", icon: "⛈️" },
+      99: { label: "Severe thunderstorm", icon: "⛈️" }
+    };
+
+    function describeWeather(code) {
+      return weatherDescriptions[code] || { label: "Conditions unavailable", icon: "🌡️" };
+    }
+
+    async function fetchJson(url, signal) {
+      const response = await fetch(url, { signal });
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new WeatherError("The weather service is busy. Wait a little and try again.");
+        }
+
+        let detail = "";
+        try {
+          const body = await response.json();
+          detail = body && body.reason ? body.reason : "";
+        } catch (error) {
+          console.error("Could not read the weather service error response.", error);
+        }
+
+        throw new WeatherError(
+          detail || `The weather service returned an error (${response.status}).`
+        );
+      }
+
+      return response.json();
+    }
+
+    async function findCity(name, signal) {
+      const query = new URLSearchParams({
+        name,
+        count: "1",
+        language: "en",
+        format: "json"
+      });
+      const result = await fetchJson(`${geocodingUrl}?${query}`, signal);
+      if (!result.results || result.results.length === 0) {
+        throw new WeatherError(`No matching city found for "${name}". Check the spelling and try again.`);
+      }
+      return result.results[0];
+    }
+
+    async function getForecast(latitude, longitude, signal) {
+      const query = new URLSearchParams({
+        latitude: String(latitude),
+        longitude: String(longitude),
+        current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+        daily: "temperature_2m_max,temperature_2m_min",
+        timezone: "auto"
+      });
+      return fetchJson(`${forecastUrl}?${query}`, signal);
+    }
+
+    function WeatherDashboard() {
+      const [searchMode, setSearchMode] = useState("city");
+      const [cityInput, setCityInput] = useState("Seoul");
+      const [latitudeInput, setLatitudeInput] = useState("37.5665");
+      const [longitudeInput, setLongitudeInput] = useState("126.9780");
+      const [target, setTarget] = useState({ type: "city", name: "Seoul" });
+      const [retryCount, setRetryCount] = useState(0);
+      const [formError, setFormError] = useState("");
+      const [status, setStatus] = useState("loading");
+      const [weatherReport, setWeatherReport] = useState(null);
+      const [weatherError, setWeatherError] = useState("");
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setStatus("loading");
+        setWeatherError("");
+
+        async function loadWeather() {
+          try {
+            let latitude;
+            let longitude;
+            let placeName;
+
+            if (target.type === "city") {
+              const place = await findCity(target.name, controller.signal);
+              latitude = place.latitude;
+              longitude = place.longitude;
+              placeName = [place.name, place.admin1, place.country]
+                .filter(Boolean)
+                .filter((part, index, parts) => parts.indexOf(part) === index)
+                .join(", ");
+            } else {
+              latitude = target.latitude;
+              longitude = target.longitude;
+              placeName = target.label;
+            }
+
+            const forecast = await getForecast(latitude, longitude, controller.signal);
+            setWeatherReport({
+              placeName,
+              latitude,
+              longitude,
+              current: forecast.current,
+              currentUnits: forecast.current_units,
+              daily: forecast.daily,
+              dailyUnits: forecast.daily_units
+            });
+            setStatus("ready");
+          } catch (error) {
+            if (error.name === "AbortError") return;
+            if (error instanceof WeatherError) {
+              setWeatherError(error.message);
+            } else {
+              console.error("Unable to load current weather.", error);
+              setWeatherError("Could not connect to the weather service. Check your connection and try again.");
+            }
+            setStatus("error");
+          }
+        }
+
+        loadWeather();
+        return () => controller.abort();
+      }, [target, retryCount]);
+
+      function searchForCity(event) {
+        event.preventDefault();
+        const name = cityInput.trim();
+        if (!name) {
+          setFormError("Enter a city name before searching.");
+          return;
+        }
+        setFormError("");
+        setTarget({ type: "city", name });
+      }
+
+      function searchCoordinates(event) {
+        event.preventDefault();
+        const latitude = Number(latitudeInput);
+        const longitude = Number(longitudeInput);
+
+        if (
+          latitudeInput.trim() === "" ||
+          longitudeInput.trim() === "" ||
+          !Number.isFinite(latitude) ||
+          !Number.isFinite(longitude) ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180
+        ) {
+          setFormError("Enter a latitude from −90 to 90 and a longitude from −180 to 180.");
+          return;
+        }
+
+        setFormError("");
+        setTarget({
+          type: "coordinates",
+          latitude,
+          longitude,
+          label: `${latitude.toFixed(3)}, ${longitude.toFixed(3)}`
+        });
+      }
+
+      function useCurrentLocation() {
+        if (!navigator.geolocation) {
+          setFormError("Location access is not available in this browser.");
+          return;
+        }
+
+        setFormError("");
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            const latitude = Number(position.coords.latitude.toFixed(3));
+            const longitude = Number(position.coords.longitude.toFixed(3));
+            setLatitudeInput(String(latitude));
+            setLongitudeInput(String(longitude));
+            setTarget({
+              type: "coordinates",
+              latitude,
+              longitude,
+              label: "Your location"
+            });
+          },
+          error => {
+            setFormError(
+              error.code === 1
+                ? "Location permission was denied. You can search by city instead."
+                : "Could not determine your location. You can search by city instead."
+            );
+          },
+          { timeout: 10000 }
+        );
+      }
+
+      const condition = weatherReport
+        ? describeWeather(weatherReport.current.weather_code)
+        : null;
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 12.2 · Live weather</p>
+            <h1>Weather, where you are.</h1>
+            <p className="intro">
+              Look up a city, enter coordinates, or ask your browser for your location.
+              Current conditions are provided by Open-Meteo.
+            </p>
+          </header>
+
+          <div className="dashboard">
+            <section className="search-panel" aria-labelledby="search-heading">
+              <div className="panel-title">
+                <span className="panel-icon" aria-hidden="true">⌕</span>
+                <div>
+                  <p className="eyebrow">Location</p>
+                  <h2 id="search-heading">Choose a place</h2>
+                </div>
+              </div>
+
+              <div className="mode-tabs" role="group" aria-label="Search method">
+                <button
+                  type="button"
+                  aria-pressed={searchMode === "city"}
+                  onClick={() => { setSearchMode("city"); setFormError(""); }}
+                >
+                  City
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={searchMode === "coordinates"}
+                  onClick={() => { setSearchMode("coordinates"); setFormError(""); }}
+                >
+                  Coordinates
+                </button>
+              </div>
+
+              {searchMode === "city" ? (
+                <form onSubmit={searchForCity}>
+                  <label htmlFor="city-search">City name</label>
+                  <div className="form-row">
+                    <input
+                      id="city-search"
+                      value={cityInput}
+                      onChange={event => setCityInput(event.target.value)}
+                      placeholder="Try Tokyo or Paris"
+                      autoComplete="off"
+                    />
+                    <button className="search-button" type="submit">Search</button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={searchCoordinates}>
+                  <div className="coordinate-row">
+                    <div>
+                      <label htmlFor="latitude">Latitude</label>
+                      <input
+                        id="latitude"
+                        inputMode="decimal"
+                        value={latitudeInput}
+                        onChange={event => setLatitudeInput(event.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="longitude">Longitude</label>
+                      <input
+                        id="longitude"
+                        inputMode="decimal"
+                        value={longitudeInput}
+                        onChange={event => setLongitudeInput(event.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <button className="search-button coordinate-submit" type="submit">Search coordinates</button>
+                </form>
+              )}
+
+              <button type="button" className="location-button" onClick={useCurrentLocation}>
+                <span aria-hidden="true">◎</span> Use my location
+              </button>
+
+              {formError && <p className="form-error" role="alert">{formError}</p>}
+            </section>
+
+            <section className="weather-panel" aria-label="Current weather" aria-live="polite">
+              {status === "loading" && (
+                <div className="state-message">
+                  <span className="spinner" aria-hidden="true"></span>
+                  <p>Finding the latest forecast…</p>
+                </div>
+              )}
+
+              {status === "error" && (
+                <div className="state-message error-state" role="alert">
+                  <span className="error-icon" aria-hidden="true">!</span>
+                  <h2>Weather unavailable</h2>
+                  <p>{weatherError}</p>
+                  <button
+                    type="button"
+                    className="search-button"
+                    onClick={() => setRetryCount(count => count + 1)}
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+
+              {status === "ready" && weatherReport && (
+                <div className="weather-content">
+                  <div className="weather-topline">
+                    <div>
+                      <p className="eyebrow">Current conditions</p>
+                      <h2>{weatherReport.placeName}</h2>
+                    </div>
+                    <span className="weather-icon" aria-hidden="true">{condition.icon}</span>
+                  </div>
+
+                  <p className="condition">{condition.label}</p>
+                  <div className="temperature">
+                    {Math.round(weatherReport.current.temperature_2m)}
+                    <span>{weatherReport.currentUnits.temperature_2m}</span>
+                  </div>
+                  <p className="feels-like">
+                    Feels like {Math.round(weatherReport.current.apparent_temperature)}
+                    {weatherReport.currentUnits.apparent_temperature}
+                  </p>
+
+                  <div className="weather-stats">
+                    <div>
+                      <span className="stat-icon" aria-hidden="true">↟</span>
+                      <span>Wind</span>
+                      <strong>
+                        {weatherReport.current.wind_speed_10m} {weatherReport.currentUnits.wind_speed_10m}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="stat-icon" aria-hidden="true">◌</span>
+                      <span>Humidity</span>
+                      <strong>{weatherReport.current.relative_humidity_2m}%</strong>
+                    </div>
+                    <div>
+                      <span className="stat-icon" aria-hidden="true">↑↓</span>
+                      <span>Today</span>
+                      <strong>
+                        {Math.round(weatherReport.daily.temperature_2m_max[0])}° /{" "}
+                        {Math.round(weatherReport.daily.temperature_2m_min[0])}°
+                      </strong>
+                    </div>
+                  </div>
+
+                  <p className="updated">
+                    Updated {weatherReport.current.time.replace("T", " ")} ·{" "}
+                    {weatherReport.latitude.toFixed(2)}, {weatherReport.longitude.toFixed(2)}
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <footer className="page-footer">
+            <span>Weather data from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span>
+            <span>Forecasts can change throughout the day.</span>
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<WeatherDashboard />);
+  </script>
+</body>
+</html>
