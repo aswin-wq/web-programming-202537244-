@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aswin's Product Picks</title>
+  <link rel="stylesheet" href="product-catalog.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function Stars({ rating }) {
+      const full = Math.floor(rating);
+      const half = rating - full >= 0.5 ? 1 : 0;
+      const empty = 5 - full - half;
+
+      return (
+        <span className="stars" aria-hidden="true">
+          {"★".repeat(full)}
+          {half ? "½" : ""}
+          {"☆".repeat(empty)}
+        </span>
+      );
+    }
+
+    function ProductCard({ name, price, rating, inStock }) {
+      return (
+        <article className={`card product-card${inStock ? "" : " sold-out"}`}>
+          <div className="card-top">
+            <span className="product-category">Featured product</span>
+            <span className={`stock ${inStock ? "in-stock" : "out-of-stock"}`}>
+              {inStock ? "In Stock" : "Out of Stock"}
+            </span>
+          </div>
+
+          <h2>{name}</h2>
+          <p className="price">{price.toLocaleString("ko-KR")}원</p>
+          <div className="rating-row">
+            <Stars rating={rating} />
+            <p className="rating" aria-label={`${rating} out of 5 stars`}>
+              {rating} / 5 stars
+            </p>
+          </div>
+        </article>
+      );
+    }
+
+    function App() {
+      return (
+        <main className="container">
+          <header className="page-header">
+            <p className="eyebrow">Week 11.2 · Aswin's picks</p>
+            <h1>My Products</h1>
+            <p>Tech essentials with ratings and availability at a glance.</p>
+          </header>
+
+          <section className="product-list" aria-label="Products">
+            <ProductCard
+              name="Wireless Earbuds"
+              price={89000}
+              rating={4.5}
+              inStock={true}
+            />
+            <ProductCard
+              name="Mechanical Keyboard"
+              price={129000}
+              rating={4}
+              inStock={true}
+            />
+            <ProductCard
+              name="USB-C Hub"
+              price={45000}
+              rating={3.5}
+              inStock={false}
+            />
+            <ProductCard
+              name="Laptop"
+              price={1300000}
+              rating={4.5}
+              inStock={true}
+            />
+            <ProductCard
+              name="Mobile Phone"
+              price={900000}
+              rating={4.5}
+              inStock={true}
+            />
+          </section>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
