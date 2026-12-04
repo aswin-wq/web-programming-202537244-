@@ -1,0 +1,163 @@
+:root {
+  color: #1e293b;
+  background: #f4f7fb;
+  font-family: Inter, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.portfolio-app {
+  min-height: 100vh;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+.portfolio-header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.portfolio-header h1 {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1;
+}
+
+.subtitle {
+  margin: 14px 0 0;
+  color: #64748b;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 10px;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.filter-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.filter-button:hover,
+.filter-button.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.project-card {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  background: #fff;
+  padding: 22px;
+  box-shadow: 0 10px 30px rgba(30, 41, 59, 0.06);
+}
+
+.project-card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.project-card p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.tech-list li {
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #1d4ed8;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.project-links {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.project-links a {
+  border: 1px solid #bfd0eb;
+  border-radius: 8px;
+  color: #1e40af;
+  padding: 8px 11px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.project-links a:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  border: 1px dashed #b9c6d8;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 820px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .portfolio-app {
+    padding: 40px 16px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
