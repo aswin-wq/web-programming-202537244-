@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conditional Rendering - Week 11.2</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function Alert({ type, message }) {
+      if (!message) return null;
+
+      return (
+        <div className={`alert alert-${type}`} role="status">
+          <span className="alert-icon" aria-hidden="true">
+            {type === "error" ? "!" : "✓"}
+          </span>
+          <span>{message}</span>
+        </div>
+      );
+    }
+
+    function Dashboard({ user }) {
+      return (
+        <div className="dashboard-content">
+          {user ? (
+            <>
+              <p className="welcome-label">Signed in successfully</p>
+              <h2>Welcome, {user.name}!</h2>
+              <p className="dashboard-copy">
+                You are now logged into your student dashboard.
+              </p>
+              <div className="profile-details">
+                <div>
+                  <span className="detail-label">Program</span>
+                  <strong>{user.program}</strong>
+                </div>
+                <div>
+                  <span className="detail-label">University</span>
+                  <strong>{user.university}</strong>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="welcome-label">Your learning space</p>
+              <h2>Please log in</h2>
+              <p className="dashboard-copy">
+                Sign in to view your student dashboard and account details.
+              </p>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    function ConditionalDemo() {
+      const [user, setUser] = useState(null);
+
+      function toggleLogin() {
+        setUser(user ? null : {
+          name: "Aswin Khanal",
+          program: "Computer Engineering",
+          university: "Gachon University"
+        });
+      }
+
+      return (
+        <main className="container">
+          <header className="page-header">
+            <p className="eyebrow">Week 11.2 · React practice</p>
+            <h1>Conditional Rendering</h1>
+            <p className="subtitle">
+              See how the interface responds when your login state changes.
+            </p>
+          </header>
+
+          <section className="demo-area" aria-label="Login state demonstration">
+            <Alert
+              type="error"
+              message={user ? "" : "You are not logged in. Sign in to continue."}
+            />
+            <Alert
+              type="success"
+              message={user ? "Your account is ready." : ""}
+            />
+
+            <article className="card">
+              <div className="card-top">
+                <div className="user-icon" aria-hidden="true">
+                  {user ? "AK" : "?"}
+                </div>
+                <div className="account-heading">
+                  <span className={`status${user ? " logged-in" : ""}`}>
+                    <span className="status-dot" aria-hidden="true"></span>
+                    {user ? "Online" : "Offline"}
+                  </span>
+                  <p className="account-label">Student account</p>
+                </div>
+              </div>
+
+              <Dashboard user={user} />
+
+              <div className="card-actions">
+                <button
+                  type="button"
+                  className={`action-button${user ? " logout" : ""}`}
+                  onClick={toggleLogin}
+                >
+                  {user ? "Log out" : "Log in"}
+                  <span aria-hidden="true">{user ? " ↗" : " →"}</span>
+                </button>
+                <p className="action-note">
+                  {user ? "You can safely log out at any time." : "Demo login · no password required"}
+                </p>
+              </div>
+            </article>
+          </section>
+
+          <footer className="page-footer">
+            Conditional UI powered by React state
+          </footer>
+        </main>
+      );
+    }
+
+    function App() {
+      return <ConditionalDemo />;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
