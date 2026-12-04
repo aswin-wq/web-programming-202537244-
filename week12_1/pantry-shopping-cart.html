@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Little Pantry | Week 12.1</title>
+  <link rel="stylesheet" href="pantry-shopping-cart.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useState } = React;
+
+    const products = [
+      { id: "latte", name: "Vanilla latte", description: "Espresso, milk, a little vanilla", price: 5200, icon: "☕", color: "lavender" },
+      { id: "bagel", name: "Sesame bagel", description: "Toasted and baked fresh today", price: 3900, icon: "🥯", color: "peach" },
+      { id: "lemonade", name: "Lemonade", description: "Cold, bright, and freshly squeezed", price: 4300, icon: "🍋", color: "yellow" },
+      { id: "roll", name: "Cinnamon roll", description: "Soft pastry with cinnamon sugar", price: 4800, icon: "🥐", color: "peach" },
+      { id: "matcha", name: "Iced matcha", description: "Smooth green tea with oat milk", price: 5600, icon: "🍵", color: "green" },
+      { id: "brownie", name: "Chocolate brownie", description: "Rich cocoa with a crisp top", price: 3500, icon: "🍫", color: "lavender" }
+    ];
+
+    const storageKey = "week12-1-little-pantry-cart";
+
+    function formatWon(amount) {
+      return `${amount.toLocaleString("ko-KR")}원`;
+    }
+
+    function readCart() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) return { cart: [], message: "" };
+
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) {
+          return { cart: [], message: "Saved cart data was invalid and has been cleared." };
+        }
+
+        const cart = parsed.filter(line =>
+          line &&
+          products.some(product => product.id === line.id) &&
+          Number.isInteger(line.quantity) &&
+          line.quantity >= 1 &&
+          line.quantity <= 99
+        );
+        const message = cart.length === parsed.length
+          ? ""
+          : "Some invalid saved cart entries were removed.";
+
+        return { cart, message };
+      } catch (error) {
+        console.error("Unable to read the saved shopping cart.", error);
+        return { cart: [], message: "The saved cart could not be loaded. You can still shop in this session." };
+      }
+    }
+
+    function ProductCard({ product, quantity, onAdd }) {
+      return (
+        <article className="product-card">
+          <div className={`product-art ${product.color}`} aria-hidden="true">
+            <span>{product.icon}</span>
+          </div>
+          <div className="product-info">
+            <div className="product-heading">
+              <h2>{product.name}</h2>
+              {quantity > 0 && <span className="in-cart">{quantity} in bag</span>}
+            </div>
+            <p>{product.description}</p>
+            <div className="product-action">
+              <strong>{formatWon(product.price)}</strong>
+              <button
+                type="button"
+                className="add-button"
+                onClick={() => onAdd(product.id)}
+                disabled={quantity >= 99}
+                aria-label={`Add ${product.name} to cart`}
+              >
+                Add <span aria-hidden="true">+</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      );
+    }
+
+    function CartLine({ product, quantity, onQuantityChange, onRemove }) {
+      return (
+        <li className="cart-line">
+          <div className="line-heading">
+            <div>
+              <h3>{product.name}</h3>
+              <p>{formatWon(product.price)} each</p>
+            </div>
+            <button
+              type="button"
+              className="remove-button"
+              onClick={() => onRemove(product.id)}
+              aria-label={`Remove ${product.name} from cart`}
+            >
+              Remove
+            </button>
+          </div>
+          <div className="line-footer">
+            <div className="quantity-control" aria-label={`${product.name} quantity`}>
+              <button
+                type="button"
+                onClick={() => onQuantityChange(product.id, -1)}
+                disabled={quantity <= 1}
+                aria-label={`Decrease ${product.name} quantity`}
+              >
+                −
+              </button>
+              <output aria-label={`${product.name} count`}>{quantity}</output>
+              <button
+                type="button"
+                onClick={() => onQuantityChange(product.id, 1)}
+                disabled={quantity >= 99}
+                aria-label={`Increase ${product.name} quantity`}
+              >
+                +
+              </button>
+            </div>
+            <strong>{formatWon(product.price * quantity)}</strong>
+          </div>
+        </li>
+      );
+    }
+
+    function ShoppingCart() {
+      const [initialCart] = useState(readCart);
+      const [cart, setCart] = useState(initialCart.cart);
+      const [storageMessage, setStorageMessage] = useState(initialCart.message);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(cart));
+          setStorageMessage("");
+        } catch (error) {
+          console.error("Unable to save the shopping cart.", error);
+          setStorageMessage("Cart saving is unavailable in this browser; changes won't be saved after closing.");
+        }
+      }, [cart]);
+
+      function addToCart(id) {
+        setCart(previous => {
+          const existing = previous.find(line => line.id === id);
+          if (existing) {
+            return previous.map(line =>
+              line.id === id
+                ? { ...line, quantity: Math.min(99, line.quantity + 1) }
+                : line
+            );
+          }
+          return [...previous, { id, quantity: 1 }];
+        });
+      }
+
+      function changeQuantity(id, amount) {
+        setCart(previous =>
+          previous.map(line =>
+            line.id === id
+              ? { ...line, quantity: Math.min(99, Math.max(1, line.quantity + amount)) }
+              : line
+          )
+        );
+      }
+
+      function removeFromCart(id) {
+        setCart(previous => previous.filter(line => line.id !== id));
+      }
+
+      const cartLines = cart.map(line => ({
+        ...line,
+        product: products.find(product => product.id === line.id)
+      }));
+      const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
+      const total = cartLines.reduce(
+        (sum, line) => sum + line.product.price * line.quantity,
+        0
+      );
+      const quantities = Object.fromEntries(cart.map(line => [line.id, line.quantity]));
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <div>
+              <p className="eyebrow">Week 12.1 · Shared state</p>
+              <h1>The Little Pantry</h1>
+              <p className="intro">
+                Pick a treat, adjust your bag, and see the total update as you go.
+              </p>
+            </div>
+            <div className="basket-mark" aria-hidden="true">✳</div>
+          </header>
+
+          {storageMessage && <p className="storage-message" role="status">{storageMessage}</p>}
+
+          <div className="shop-layout">
+            <section className="catalog" aria-label="Pantry products">
+              <div className="section-heading">
+                <div>
+                  <p className="section-kicker">Fresh picks</p>
+                  <h2>Today at the pantry</h2>
+                </div>
+                <span>6 items</span>
+              </div>
+              <div className="product-grid">
+                {products.map(product => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    quantity={quantities[product.id] || 0}
+                    onAdd={addToCart}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <aside className="cart-panel" aria-label="Shopping cart">
+              <div className="cart-heading">
+                <div>
+                  <p className="section-kicker">Your selection</p>
+                  <h2>Shopping bag</h2>
+                </div>
+                <span className="item-count">{itemCount}</span>
+              </div>
+
+              {cartLines.length === 0 ? (
+                <div className="empty-cart">
+                  <span aria-hidden="true">🧺</span>
+                  <p>Your bag is empty.</p>
+                  <small>Add something tasty to get started.</small>
+                </div>
+              ) : (
+                <>
+                  <ul className="cart-list">
+                    {cartLines.map(line => (
+                      <CartLine
+                        key={line.id}
+                        product={line.product}
+                        quantity={line.quantity}
+                        onQuantityChange={changeQuantity}
+                        onRemove={removeFromCart}
+                      />
+                    ))}
+                  </ul>
+                  <div className="cart-total" aria-live="polite">
+                    <span>Total</span>
+                    <strong>{formatWon(total)}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="clear-button"
+                    onClick={() => setCart([])}
+                  >
+                    Empty bag
+                  </button>
+                </>
+              )}
+            </aside>
+          </div>
+          <footer className="page-footer">
+            <span>Cart stays saved on this device.</span>
+            <span>Made for Week 12.1</span>
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ShoppingCart />);
+  </script>
+</body>
+</html>
