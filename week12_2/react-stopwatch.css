@@ -1,0 +1,237 @@
+:root {
+  color: #233446;
+  background: #f0f4fb;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  min-width: 320px;
+  min-height: 100vh;
+  place-items: center;
+  margin: 0;
+  padding: 38px 18px;
+  background:
+    radial-gradient(circle at 85% 12%, rgb(191 219 254 / 55%), transparent 25%),
+    #f0f4fb;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid rgb(59 130 246 / 35%);
+  outline-offset: 3px;
+}
+
+.stopwatch-app {
+  width: min(100%, 520px);
+}
+
+.page-header {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #5676b1;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #253756;
+  font-size: clamp(32px, 6vw, 44px);
+  letter-spacing: -0.045em;
+}
+
+.page-header > p:last-child {
+  margin: 9px 0 0;
+  color: #718098;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.stopwatch-card {
+  border: 1px solid #dfe6f0;
+  border-radius: 20px;
+  background: #fff;
+  padding: 28px;
+  box-shadow: 0 14px 36px rgb(34 54 88 / 8%);
+  text-align: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e3e8ef;
+  border-radius: 999px;
+  background: #f5f7fa;
+  color: #718096;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.status-pill.running {
+  border-color: #bce7d0;
+  background: #eaf8f0;
+  color: #258052;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9aa8b8;
+}
+
+.running .status-dot {
+  background: #2da36a;
+  box-shadow: 0 0 0 3px rgb(45 163 106 / 14%);
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.timer-display {
+  display: block;
+  margin-top: 21px;
+  color: #263c61;
+  font-size: clamp(54px, 12vw, 76px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-caption {
+  margin: 8px 0 23px;
+  color: #9aa5b5;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.control-button {
+  min-width: 104px;
+  min-height: 43px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.15s, transform 0.15s, opacity 0.15s;
+}
+
+.control-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.control-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.control-button span {
+  margin-right: 4px;
+  font-size: 10px;
+}
+
+.start-button {
+  background: #ddf5e8;
+  color: #24784d;
+}
+
+.start-button:hover:not(:disabled) {
+  background: #c9eedb;
+}
+
+.stop-button {
+  background: #ffebe8;
+  color: #b94a42;
+}
+
+.stop-button:hover:not(:disabled) {
+  background: #ffdad5;
+}
+
+.reset-button {
+  background: #e9eef8;
+  color: #4a6490;
+}
+
+.reset-button:hover:not(:disabled) {
+  background: #dce5f4;
+}
+
+.elapsed-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 23px;
+  border-top: 1px solid #edf0f5;
+  padding-top: 15px;
+  color: #8591a3;
+  font-size: 11px;
+}
+
+.elapsed-summary strong {
+  color: #526785;
+  font-size: 11px;
+}
+
+.page-footer {
+  margin-top: 14px;
+  color: #8995a8;
+  font-size: 10px;
+  text-align: center;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 440px) {
+  body {
+    padding: 28px 14px;
+  }
+
+  .stopwatch-card {
+    padding: 23px 16px;
+  }
+
+  .control-button {
+    min-width: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

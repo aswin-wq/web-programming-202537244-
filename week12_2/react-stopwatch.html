@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Stopwatch | Week 12.2</title>
+  <link rel="stylesheet" href="react-stopwatch.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
+
+    function formatTime(milliseconds) {
+      const tenths = Math.floor(milliseconds / 100) % 10;
+      const totalSeconds = Math.floor(milliseconds / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${tenths}`;
+    }
+
+    function Stopwatch() {
+      const [elapsedMs, setElapsedMs] = useState(0);
+      const [isRunning, setIsRunning] = useState(false);
+      const startedAt = useRef(0);
+      const elapsedAtStart = useRef(0);
+
+      useEffect(() => {
+        if (!isRunning) return undefined;
+
+        const timerId = window.setInterval(() => {
+          setElapsedMs(
+            elapsedAtStart.current + performance.now() - startedAt.current
+          );
+        }, 100);
+
+        return () => window.clearInterval(timerId);
+      }, [isRunning]);
+
+      function start() {
+        elapsedAtStart.current = elapsedMs;
+        startedAt.current = performance.now();
+        setIsRunning(true);
+      }
+
+      function stop() {
+        setElapsedMs(
+          elapsedAtStart.current + performance.now() - startedAt.current
+        );
+        setIsRunning(false);
+      }
+
+      function reset() {
+        setIsRunning(false);
+        setElapsedMs(0);
+        elapsedAtStart.current = 0;
+        startedAt.current = 0;
+      }
+
+      return (
+        <main className="stopwatch-app">
+          <header className="page-header">
+            <p className="eyebrow">Week 12.2 · React effects</p>
+            <h1>React Stopwatch</h1>
+            <p>Start the clock, stop it when you need a break, or reset to zero.</p>
+          </header>
+
+          <section className="stopwatch-card" aria-label="Stopwatch">
+            <div className={`status-pill${isRunning ? " running" : ""}`} role="status">
+              <span className="status-dot" aria-hidden="true"></span>
+              {isRunning ? "Stopwatch running" : "Stopwatch stopped"}
+            </div>
+
+            <output className="timer-display" aria-label="Elapsed time">
+              {formatTime(elapsedMs)}
+            </output>
+            <p className="timer-caption">MINUTES : SECONDS . TENTHS</p>
+
+            <div className="controls">
+              <button
+                type="button"
+                className="control-button start-button"
+                onClick={start}
+                disabled={isRunning}
+              >
+                <span aria-hidden="true">▶</span> Start
+              </button>
+              <button
+                type="button"
+                className="control-button stop-button"
+                onClick={stop}
+                disabled={!isRunning}
+              >
+                <span aria-hidden="true">■</span> Stop
+              </button>
+              <button
+                type="button"
+                className="control-button reset-button"
+                onClick={reset}
+              >
+                Reset
+              </button>
+            </div>
+
+            <div className="elapsed-summary">
+              <span>Total elapsed</span>
+              <strong>{Math.floor(elapsedMs / 1000).toLocaleString()} seconds</strong>
+            </div>
+          </section>
+
+          <footer className="page-footer">
+            The timer keeps its accuracy when the browser updates are delayed.
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Stopwatch />);
+  </script>
+</body>
+</html>
