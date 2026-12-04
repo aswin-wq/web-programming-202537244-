@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Fetch API Exercises | Week 14.1</title>
+  <link rel="stylesheet" href="react-fetch-api-exercises.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <p class="eyebrow">Week 14.1 · Web Programming</p>
+      <h1>React Fetch API</h1>
+      <p>Practice React Hooks, the Fetch API, and asynchronous JavaScript.</p>
+    </header>
+
+    <section class="exercise" aria-labelledby="exercise-1">
+      <div class="exercise-heading">
+        <span class="exercise-number">01</span>
+        <h2 id="exercise-1">Why can't <code>useEffect</code> itself be async?</h2>
+      </div>
+      <div class="answer">
+        <p>
+          An async function always returns a Promise. React expects the
+          <code>useEffect</code> callback to return either nothing or a cleanup
+          function. Making the effect callback async returns a Promise instead,
+          which React cannot use as a cleanup function.
+        </p>
+      </div>
+      <p class="explanation">Define an inner async function and call it inside the effect:</p>
+      <pre><code>useEffect(() =&gt; {
+  async function loadData() {
+    const response = await fetch(url);
+    const data = await response.json();
+    setData(data);
+  }
+
+  loadData();
+}, []);</code></pre>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-2">
+      <div class="exercise-heading">
+        <span class="exercise-number">02</span>
+        <h2 id="exercise-2">Fetch Post #1 from JSONPlaceholder</h2>
+      </div>
+      <p class="explanation">
+        This component fetches the first post when it mounts and displays a
+        loading message, the post title, or an error.
+      </p>
+      <pre><code>function PostDetail() {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+
+    const load = async () =&gt; {
+      try {
+        const res = await fetch(
+          "https://jsonplaceholder.typicode.com/posts/1",
+          { signal: controller.signal }
+        );
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        setPost(data);
+      } catch (e) {
+        if (e.name !== "AbortError") {
+          setError(e.message);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
+
+    return () =&gt; controller.abort();
+  }, []);
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+
+  return &lt;h2&gt;{post.title}&lt;/h2&gt;;
+}</code></pre>
+      <p class="note">
+        The <code>AbortController</code> cancels the request if the component
+        unmounts before the fetch completes.
+      </p>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-3">
+      <div class="exercise-heading">
+        <span class="exercise-number">03</span>
+        <h2 id="exercise-3"><code>JSON.parse()</code> vs <code>response.json()</code></h2>
+      </div>
+      <div class="answer">
+        <p>
+          <code>response.json()</code> reads the Fetch response body and parses
+          it as JSON. It returns a Promise.
+        </p>
+        <p>
+          <code>JSON.parse(text)</code> is a synchronous JavaScript method that
+          parses a JSON string already stored in memory.
+        </p>
+      </div>
+      <div class="example-grid">
+        <div>
+          <p class="example-label">JSON.parse() example</p>
+          <pre><code>const text = '{"name":"Alex"}';
+const data = JSON.parse(text);
+
+console.log(data.name);</code></pre>
+        </div>
+        <div>
+          <p class="example-label">response.json() example</p>
+          <pre><code>const response = await fetch(url);
+const data = await response.json();
+
+console.log(data);</code></pre>
+        </div>
+      </div>
+      <p class="note">In a Fetch workflow, <code>response.json()</code> is the simpler choice.</p>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-4">
+      <div class="exercise-heading">
+        <span class="exercise-number">04</span>
+        <h2 id="exercise-4">Check HTTP status and Content-Type</h2>
+      </div>
+      <p class="explanation">
+        Check the response status and headers to confirm the server returned
+        the expected data.
+      </p>
+      <pre><code>const res = await fetch("/api/data");
+
+console.log(res.status);
+console.log(res.headers.get("content-type"));
+
+if (!res.ok) {
+  throw new Error(`HTTP error: ${res.status}`);
+}
+
+const data = await res.json();</code></pre>
+      <div class="answer definition-list">
+        <p><strong><code>res.status</code>:</strong> The HTTP status code, such as 200, 404, or 500.</p>
+        <p><strong><code>content-type</code>:</strong> The type of data returned by the server.</p>
+        <p><strong><code>res.ok</code>:</strong> True when the HTTP status code is from 200 to 299.</p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>React Fetch API · Week 14.1</span>
+      <span>Web Programming</span>
+    </footer>
+  </main>
+</body>
+</html>
