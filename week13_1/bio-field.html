@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bio Field | Week 13.1</title>
+  <link rel="stylesheet" href="bio-field.css">
+</head>
+<body>
+  <main class="bio-container">
+    <header class="bio-header">
+      <p class="eyebrow">Week 13.1 · Controlled form</p>
+      <h1>About Me</h1>
+      <p>Write a short introduction about yourself.</p>
+    </header>
+
+    <section class="bio-field" aria-labelledby="bio-label">
+      <label id="bio-label" for="bio">Your bio</label>
+      <textarea
+        id="bio"
+        name="bio"
+        rows="5"
+        maxlength="200"
+        placeholder="Tell us something about yourself..."
+        aria-describedby="bio-count bio-status"
+      ></textarea>
+
+      <div class="bio-footer">
+        <p id="bio-count" class="normal" aria-live="polite">0 / 200 characters</p>
+        <span id="bio-status">200 characters remaining</span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="bio-progress"></div>
+      </div>
+
+      <button id="clear-bio" type="button" disabled>Clear Bio</button>
+    </section>
+  </main>
+
+  <script>
+    const BIO_LIMIT = 200;
+    const bioInput = document.getElementById("bio");
+    const bioCount = document.getElementById("bio-count");
+    const bioStatus = document.getElementById("bio-status");
+    const bioProgress = document.getElementById("bio-progress");
+    const clearButton = document.getElementById("clear-bio");
+
+    function updateBio() {
+      const length = bioInput.value.length;
+      const remaining = BIO_LIMIT - length;
+
+      bioCount.textContent = `${length} / ${BIO_LIMIT} characters`;
+      bioCount.className = remaining < 20 ? "warning" : "normal";
+      bioStatus.textContent = remaining === 0
+        ? "Character limit reached"
+        : `${remaining} characters remaining`;
+      bioProgress.style.width = `${(length / BIO_LIMIT) * 100}%`;
+      clearButton.disabled = length === 0;
+    }
+
+    bioInput.addEventListener("input", updateBio);
+    clearButton.addEventListener("click", () => {
+      bioInput.value = "";
+      updateBio();
+      bioInput.focus();
+    });
+  </script>
+</body>
+</html>
