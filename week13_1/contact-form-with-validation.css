@@ -1,0 +1,295 @@
+:root {
+  color: #2a3743;
+  background: #f5f6f7;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  min-width: 320px;
+  min-height: 100vh;
+  place-items: center;
+  margin: 0;
+  padding: 38px 18px;
+  background:
+    radial-gradient(circle at 87% 7%, rgb(226 214 197 / 48%), transparent 25%),
+    #f5f6f7;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(61 117 139 / 30%);
+  outline-offset: 3px;
+}
+
+.page {
+  width: min(100%, 560px);
+}
+
+.page-header {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #597c83;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #2b3e4a;
+  font-size: clamp(34px, 6vw, 46px);
+  letter-spacing: -0.05em;
+}
+
+.page-header > p:last-child {
+  max-width: 470px;
+  margin: 9px 0 0;
+  color: #74818b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.contact-card,
+.success-card {
+  border: 1px solid #e1e6e8;
+  border-radius: 17px;
+  background: #fff;
+  padding: 23px;
+  box-shadow: 0 13px 34px rgb(39 58 66 / 7%);
+}
+
+.card-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 21px;
+  border-bottom: 1px solid #edf0f1;
+  padding-bottom: 17px;
+}
+
+.message-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: #edf4f5;
+  color: #4a7781;
+  font-size: 20px;
+}
+
+.card-intro h2 {
+  margin: 0;
+  color: #354c57;
+  font-size: 16px;
+}
+
+.card-intro p {
+  margin: 4px 0 0;
+  color: #89969c;
+  font-size: 10px;
+}
+
+.form-field {
+  margin-bottom: 16px;
+}
+
+.form-field > label,
+.message-heading label {
+  display: block;
+  margin: 0 0 6px;
+  color: #4e616b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.form-field label > span[aria-hidden="true"] {
+  color: #c15f55;
+}
+
+.form-field input,
+.form-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d9e2e5;
+  border-radius: 9px;
+  background: #fcfdfd;
+  color: #344a55;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+
+.form-field input {
+  height: 41px;
+}
+
+.form-field textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #a4afb3;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: #d77870;
+  background: #fffafa;
+}
+
+.field-hint,
+.field-error {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.field-hint {
+  color: #8d999e;
+}
+
+.field-error,
+.form-summary {
+  color: #b34e46;
+}
+
+.field-error {
+  font-weight: 650;
+}
+
+.message-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.message-heading label {
+  margin-bottom: 6px;
+}
+
+.character-count {
+  color: #8f9ca1;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-summary {
+  margin: -2px 0 12px;
+  border-radius: 8px;
+  background: #fff1ef;
+  padding: 9px 10px;
+  font-size: 10px;
+}
+
+.submit-button {
+  display: flex;
+  width: 100%;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: #466f7c;
+  color: #fff;
+  padding: 0 14px;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.submit-button:hover {
+  background: #365d69;
+}
+
+.submit-button span {
+  font-size: 15px;
+}
+
+.form-note,
+.privacy-note {
+  margin: 10px 0 0;
+  color: #94a0a4;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.success-card {
+  padding: 30px 24px;
+  text-align: center;
+}
+
+.success-icon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 14px;
+  place-items: center;
+  border-radius: 16px;
+  background: #e8f4ec;
+  color: #37815c;
+  font-size: 24px;
+  font-weight: 850;
+}
+
+.success-card h1 {
+  margin: 0;
+  color: #315944;
+  font-size: clamp(27px, 5vw, 36px);
+  letter-spacing: -0.04em;
+}
+
+.success-card > p:not(.eyebrow):not(.privacy-note) {
+  margin: 9px 0 0;
+  color: #78877f;
+  font-size: 12px;
+}
+
+.success-card .submit-button {
+  margin-top: 20px;
+}
+
+@media (max-width: 440px) {
+  body {
+    padding: 27px 14px;
+  }
+
+  .contact-card {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
