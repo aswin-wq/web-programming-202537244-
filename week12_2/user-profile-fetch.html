@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile Fetch | Week 12.2</title>
+  <link rel="stylesheet" href="user-profile-fetch.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useState } = React;
+
+    function initials(name) {
+      return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0])
+        .join("")
+        .toUpperCase();
+    }
+
+    function UserProfile() {
+      const [user, setUser] = useState(null);
+      const [status, setStatus] = useState("loading");
+      const [errorMessage, setErrorMessage] = useState("");
+      const [retryNumber, setRetryNumber] = useState(0);
+
+      useEffect(() => {
+        const controller = new AbortController();
+        setStatus("loading");
+        setErrorMessage("");
+
+        async function fetchProfile() {
+          try {
+            const response = await fetch(
+              "https://jsonplaceholder.typicode.com/users/1",
+              { signal: controller.signal }
+            );
+
+            if (!response.ok) {
+              throw new Error(`The profile service returned an error (${response.status}).`);
+            }
+
+            const profile = await response.json();
+            if (!profile || typeof profile.name !== "string" || typeof profile.email !== "string") {
+              throw new Error("The profile service returned incomplete user information.");
+            }
+
+            setUser(profile);
+            setStatus("ready");
+          } catch (error) {
+            if (error.name === "AbortError") return;
+            console.error("Unable to fetch the user profile.", error);
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : "Could not load the profile. Check your connection and try again."
+            );
+            setStatus("error");
+          }
+        }
+
+        fetchProfile();
+        return () => controller.abort();
+      }, [retryNumber]);
+
+      if (status === "loading") {
+        return (
+          <section className="result-card loading-card" aria-live="polite" aria-label="Profile loading">
+            <span className="loader" aria-hidden="true"></span>
+            <p>Loading profile details…</p>
+          </section>
+        );
+      }
+
+      if (status === "error") {
+        return (
+          <section className="result-card error-card" role="alert">
+            <span className="error-mark" aria-hidden="true">!</span>
+            <h2>Profile not available</h2>
+            <p>{errorMessage}</p>
+            <button type="button" className="retry-button" onClick={() => setRetryNumber(number => number + 1)}>
+              Try again
+            </button>
+          </section>
+        );
+      }
+
+      return (
+        <section className="profile-card" aria-label="Fetched user profile">
+          <div className="profile-top">
+            <div className="avatar" aria-hidden="true">{initials(user.name)}</div>
+            <div>
+              <p className="profile-kicker">Profile loaded</p>
+              <span className="user-id">USER #{user.id}</span>
+            </div>
+          </div>
+
+          <h2>{user.name}</h2>
+          <p className="username">@{user.username}</p>
+
+          <dl className="profile-details">
+            <div>
+              <dt>Email</dt>
+              <dd>{user.email}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{user.address && user.address.city ? user.address.city : "Not listed"}</dd>
+            </div>
+            <div>
+              <dt>Company</dt>
+              <dd>{user.company && user.company.name ? user.company.name : "Not listed"}</dd>
+            </div>
+            <div>
+              <dt>Website</dt>
+              <dd>{user.website || "Not listed"}</dd>
+            </div>
+          </dl>
+
+          <button type="button" className="refresh-button" onClick={() => setRetryNumber(number => number + 1)}>
+            Refresh profile
+          </button>
+        </section>
+      );
+    }
+
+    function App() {
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 12.2 · Fetch data</p>
+            <h1>User Profile</h1>
+            <p>Load a sample user from JSONPlaceholder and see each request state.</p>
+          </header>
+
+          <UserProfile />
+
+          <footer className="page-footer">
+            Profile data provided by JSONPlaceholder.
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

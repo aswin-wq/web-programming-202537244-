@@ -1,0 +1,265 @@
+:root {
+  color: #233446;
+  background: #f2f5fb;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  min-width: 320px;
+  min-height: 100vh;
+  place-items: center;
+  margin: 0;
+  padding: 38px 18px;
+  background:
+    radial-gradient(circle at 87% 9%, rgb(199 210 254 / 52%), transparent 25%),
+    #f2f5fb;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid rgb(79 70 229 / 35%);
+  outline-offset: 3px;
+}
+
+.page {
+  width: min(100%, 520px);
+}
+
+.page-header {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #625fc0;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #2b3455;
+  font-size: clamp(32px, 6vw, 44px);
+  letter-spacing: -0.045em;
+}
+
+.page-header > p:last-child {
+  margin: 9px auto 0;
+  color: #737d96;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile-card,
+.result-card {
+  border: 1px solid #e0e5f0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgb(40 48 88 / 8%);
+}
+
+.profile-card {
+  padding: 25px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.avatar {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #dbdcf8;
+  border-radius: 19px;
+  background: #f0efff;
+  color: #5654a7;
+  font-size: 19px;
+  font-weight: 850;
+}
+
+.profile-kicker {
+  margin: 0 0 4px;
+  color: #6271a2;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.user-id {
+  color: #9aa2b4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.profile-card h2 {
+  margin: 0;
+  color: #2b3455;
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.username {
+  margin: 5px 0 19px;
+  color: #858da3;
+  font-size: 12px;
+}
+
+.profile-details {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid #edf0f5;
+}
+
+.profile-details > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 12px;
+  border-bottom: 1px solid #edf0f5;
+  padding: 12px 0;
+}
+
+.profile-details dt {
+  color: #8a93a8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-details dd {
+  margin: 0;
+  color: #495572;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.refresh-button,
+.retry-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: #5e5bb6;
+  color: #fff;
+  padding: 0 15px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.refresh-button {
+  width: 100%;
+  margin-top: 17px;
+}
+
+.refresh-button:hover,
+.retry-button:hover {
+  background: #4c499d;
+}
+
+.result-card {
+  display: grid;
+  min-height: 260px;
+  justify-items: center;
+  align-content: center;
+  padding: 25px;
+  text-align: center;
+}
+
+.loading-card {
+  color: #6975a0;
+}
+
+.loading-card p {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.loader {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e4e6f4;
+  border-top-color: #625fc0;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0ee;
+  color: #b94a42;
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.error-card h2 {
+  margin: 13px 0 0;
+  color: #3a4560;
+  font-size: 17px;
+}
+
+.error-card p {
+  max-width: 360px;
+  margin: 8px 0 15px;
+  color: #78839a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.page-footer {
+  margin-top: 14px;
+  color: #9299aa;
+  font-size: 10px;
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 430px) {
+  body {
+    padding: 28px 14px;
+  }
+
+  .profile-card {
+    padding: 20px;
+  }
+
+  .profile-details > div {
+    grid-template-columns: 75px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+  }
+}
