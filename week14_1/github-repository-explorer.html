@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Repository Explorer | Week 14.1</title>
+  <link rel="stylesheet" href="github-repository-explorer.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
+
+    function apiError(response, resource) {
+      if (response.status === 404) {
+        return new Error("GitHub user not found. Check the username and try again.");
+      }
+      if (response.status === 403 || response.status === 429) {
+        return new Error("GitHub API rate limit reached. Please try again later.");
+      }
+      return new Error(`Could not load ${resource} (HTTP ${response.status}).`);
+    }
+
+    function App() {
+      const [username, setUsername] = useState("");
+      const [profile, setProfile] = useState(null);
+      const [repositories, setRepositories] = useState([]);
+      const [selectedLanguage, setSelectedLanguage] = useState("All");
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState("");
+      const controllerRef = useRef(null);
+
+      useEffect(() => {
+        return () => {
+          if (controllerRef.current) controllerRef.current.abort();
+        };
+      }, []);
+
+      const languages = [...new Set(
+        repositories
+          .map(repository => repository.language)
+          .filter(Boolean)
+      )].sort((a, b) => a.localeCompare(b));
+
+      const filteredRepositories = selectedLanguage === "All"
+        ? repositories
+        : repositories.filter(repository => repository.language === selectedLanguage);
+
+      const totalStars = repositories.reduce(
+        (total, repository) => total + repository.stargazers_count,
+        0
+      );
+
+      async function handleSearch(event) {
+        event.preventDefault();
+        const searchName = username.trim();
+
+        setProfile(null);
+        setRepositories([]);
+        setSelectedLanguage("All");
+        setError("");
+
+        if (!searchName) {
+          setError("Please enter a GitHub username.");
+          return;
+        }
+
+        if (controllerRef.current) controllerRef.current.abort();
+        const controller = new AbortController();
+        controllerRef.current = controller;
+        setLoading(true);
+
+        const requestOptions = {
+          signal: controller.signal,
+          headers: { Accept: "application/vnd.github+json" }
+        };
+
+        try {
+          const [profileResponse, repositoriesResponse] = await Promise.all([
+            fetch(`https://api.github.com/users/${encodeURIComponent(searchName)}`, requestOptions),
+            fetch(`https://api.github.com/users/${encodeURIComponent(searchName)}/repos?sort=updated&per_page=100`, requestOptions)
+          ]);
+
+          if (!profileResponse.ok) throw apiError(profileResponse, "GitHub profile");
+          if (!repositoriesResponse.ok) throw apiError(repositoriesResponse, "repositories");
+
+          const [profileData, repositoryData] = await Promise.all([
+            profileResponse.json(),
+            repositoriesResponse.json()
+          ]);
+
+          if (!Array.isArray(repositoryData)) {
+            throw new Error("GitHub returned an unexpected repository list.");
+          }
+
+          if (!controller.signal.aborted) {
+            setProfile(profileData);
+            setRepositories(repositoryData);
+          }
+        } catch (requestError) {
+          if (requestError.name !== "AbortError" && !controller.signal.aborted) {
+            setError(requestError.message || "Unable to reach the GitHub API. Please try again.");
+          }
+        } finally {
+          if (!controller.signal.aborted) setLoading(false);
+        }
+      }
+
+      return (
+        <main className="container">
+          <header className="page-header">
+            <p className="eyebrow">Week 14.1 · Fetch API practice</p>
+            <h1>GitHub Repository Explorer</h1>
+            <p>Look up a GitHub account and explore its recently updated public repositories.</p>
+          </header>
+
+          <form className="search-form" onSubmit={handleSearch}>
+            <label htmlFor="github-username">GitHub username</label>
+            <div className="search-controls">
+              <input
+                id="github-username"
+                type="text"
+                autoComplete="off"
+                spellCheck="false"
+                placeholder="e.g. octocat"
+                value={username}
+                onChange={event => setUsername(event.target.value)}
+                aria-describedby="search-hint"
+              />
+              <button type="submit" disabled={loading}>
+                {loading ? "Searching..." : "Search"}
+              </button>
+            </div>
+            <p className="search-hint" id="search-hint">Showing up to 100 public repositories, sorted by recent updates.</p>
+          </form>
+
+          {loading && (
+            <div className="loading" role="status" aria-live="polite">
+              <span className="spinner" aria-hidden="true"></span>
+              <span>Loading GitHub profile and repositories...</span>
+            </div>
+          )}
+
+          {error && <p className="error" role="alert">{error}</p>}
+
+          {profile && !loading && (
+            <>
+              <section className="profile" aria-label="GitHub profile">
+                <img src={profile.avatar_url} alt={`${profile.login}'s GitHub avatar`} />
+                <div className="profile-details">
+                  <p className="eyebrow">GitHub profile</p>
+                  <h2>{profile.name || profile.login}</h2>
+                  <p className="login">@{profile.login}</p>
+                  <p className="bio">{profile.bio || "No bio available."}</p>
+                  <div className="profile-facts">
+                    <span><strong>{profile.followers}</strong> followers</span>
+                    <span><strong>{profile.following}</strong> following</span>
+                    <span><strong>{profile.public_repos}</strong> public repos</span>
+                  </div>
+                  <a className="profile-link" href={profile.html_url} target="_blank" rel="noopener noreferrer">
+                    View GitHub profile <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </section>
+
+              {repositories.length > 0 ? (
+                <>
+                  <section className="stats" aria-label="Repository summary">
+                    <article className="stat-card">
+                      <p className="stat-value">{repositories.length}</p>
+                      <h2>Repositories loaded</h2>
+                    </article>
+                    <article className="stat-card">
+                      <p className="stat-value">{totalStars.toLocaleString()}</p>
+                      <h2>Total stars</h2>
+                    </article>
+                    <article className="stat-card">
+                      <p className="stat-value">{languages.length}</p>
+                      <h2>Languages</h2>
+                    </article>
+                  </section>
+
+                  <section className="repository-section" aria-labelledby="repository-heading">
+                    <div className="section-heading">
+                      <div>
+                        <p className="eyebrow">Public projects</p>
+                        <h2 id="repository-heading">Repositories</h2>
+                      </div>
+                      <label className="filter-control">
+                        <span>Filter by language</span>
+                        <select
+                          value={selectedLanguage}
+                          onChange={event => setSelectedLanguage(event.target.value)}
+                          aria-label="Filter repositories by language"
+                        >
+                          <option value="All">All languages</option>
+                          {languages.map(language => (
+                            <option key={language} value={language}>{language}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
+                    {filteredRepositories.length === 0 ? (
+                      <p className="empty-message">No repositories found for this language.</p>
+                    ) : (
+                      <div className="repo-list">
+                        {filteredRepositories.map(repository => (
+                          <article className="repo-card" key={repository.id}>
+                            <div className="repo-heading">
+                              <h3>{repository.name}</h3>
+                              {repository.fork && <span className="fork-label">Fork</span>}
+                            </div>
+                            <p className="repo-description">
+                              {repository.description || "No description available."}
+                            </p>
+                            <div className="repo-meta">
+                              <span className="language">
+                                <span className="language-dot" aria-hidden="true"></span>
+                                {repository.language || "Not specified"}
+                              </span>
+                              <span>★ {repository.stargazers_count.toLocaleString()}</span>
+                              <span>Updated {new Date(repository.updated_at).toLocaleDateString()}</span>
+                            </div>
+                            <a href={repository.html_url} target="_blank" rel="noopener noreferrer">
+                              View repository <span aria-hidden="true">↗</span>
+                            </a>
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                </>
+              ) : (
+                <p className="empty-message profile-empty">This user has no public repositories.</p>
+              )}
+            </>
+          )}
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
