@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile Studio | Week 13.1</title>
+  <link rel="stylesheet" href="student-profile-editor.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useRef, useState } = React;
+    const BIO_LIMIT = 200;
+    const PHOTO_LIMIT = 5 * 1024 * 1024;
+    const emptyForm = {
+      name: "",
+      studentId: "",
+      major: "",
+      year: "",
+      bio: ""
+    };
+
+    function validateForm(form, photo) {
+      const errors = {};
+      if (!form.name.trim()) errors.name = "Enter your name.";
+      if (!/^\d{10}$/.test(form.studentId)) errors.studentId = "Student ID must contain exactly 10 digits.";
+      if (!form.major) errors.major = "Choose a field of study.";
+      if (!form.year) errors.year = "Choose your current year.";
+      if (!form.bio.trim()) errors.bio = "Add a short introduction.";
+      else if (form.bio.length >= BIO_LIMIT) errors.bio = `Keep your introduction under ${BIO_LIMIT} characters.`;
+      if (!photo) errors.photo = "Select a profile image.";
+      else if (!photo.type.startsWith("image/")) errors.photo = "Choose an image file.";
+      else if (photo.size > PHOTO_LIMIT) errors.photo = "Image files must be 5 MB or smaller.";
+      return errors;
+    }
+
+    function makeInitials(name) {
+      return name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0])
+        .join("")
+        .toUpperCase();
+    }
+
+    function ProfileEditor() {
+      const [form, setForm] = useState(emptyForm);
+      const [skills, setSkills] = useState([]);
+      const [skillDraft, setSkillDraft] = useState("");
+      const [skillMessage, setSkillMessage] = useState("");
+      const [photo, setPhoto] = useState(null);
+      const [photoUrl, setPhotoUrl] = useState("");
+      const [touched, setTouched] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+      const [savedProfile, setSavedProfile] = useState(null);
+      const photoInput = useRef(null);
+      const formElement = useRef(null);
+
+      useEffect(() => {
+        if (!photo) {
+          setPhotoUrl("");
+          return undefined;
+        }
+
+        const objectUrl = URL.createObjectURL(photo);
+        setPhotoUrl(objectUrl);
+        return () => URL.revokeObjectURL(objectUrl);
+      }, [photo]);
+
+      const errors = validateForm(form, photo);
+
+      function shownError(field) {
+        return touched[field] || submitted ? errors[field] : "";
+      }
+
+      function updateField(event) {
+        const { name, value } = event.target;
+        setForm(previous => ({ ...previous, [name]: value }));
+        setSavedProfile(null);
+      }
+
+      function markTouched(field) {
+        setTouched(previous => ({ ...previous, [field]: true }));
+      }
+
+      function handlePhotoChange(event) {
+        setPhoto(event.target.files && event.target.files[0] ? event.target.files[0] : null);
+        markTouched("photo");
+        setSavedProfile(null);
+      }
+
+      function addSkill() {
+        const skill = skillDraft.trim();
+        if (!skill) return;
+
+        if (skills.some(existing => existing.toLowerCase() === skill.toLowerCase())) {
+          setSkillMessage("That skill is already added.");
+          return;
+        }
+        if (skills.length >= 10) {
+          setSkillMessage("You can add up to 10 skills.");
+          return;
+        }
+
+        setSkills(previous => [...previous, skill]);
+        setSkillDraft("");
+        setSkillMessage("");
+        setSavedProfile(null);
+      }
+
+      function handleSkillKeyDown(event) {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        addSkill();
+      }
+
+      function removeSkill(skillToRemove) {
+        setSkills(previous => previous.filter(skill => skill !== skillToRemove));
+        setSavedProfile(null);
+      }
+
+      function saveProfile(event) {
+        event.preventDefault();
+        setSubmitted(true);
+
+        const currentErrors = validateForm(form, photo);
+        const firstInvalidField = ["name", "studentId", "major", "year", "bio", "photo"]
+          .find(field => currentErrors[field]);
+
+        if (firstInvalidField) {
+          setSavedProfile(null);
+          const invalidControl = formElement.current.elements.namedItem(firstInvalidField);
+          if (invalidControl) invalidControl.focus();
+          return;
+        }
+
+        setSavedProfile({
+          ...form,
+          name: form.name.trim(),
+          bio: form.bio.trim(),
+          skills: [...skills],
+          photo
+        });
+      }
+
+      function resetForm() {
+        setForm(emptyForm);
+        setSkills([]);
+        setSkillDraft("");
+        setSkillMessage("");
+        setPhoto(null);
+        setTouched({});
+        setSubmitted(false);
+        setSavedProfile(null);
+        if (photoInput.current) photoInput.current.value = "";
+      }
+
+      const problemCount = Object.keys(errors).length;
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 13.1 · Controlled form</p>
+            <h1>Student Profile Studio</h1>
+            <p>Fill in your details and save to see your profile card update.</p>
+          </header>
+
+          <div className="editor-layout">
+            <form
+              ref={formElement}
+              className="editor-card"
+              onSubmit={saveProfile}
+              noValidate
+              aria-label="Student profile form"
+            >
+              <div className="section-heading">
+                <span className="section-number">01</span>
+                <div>
+                  <h2>Your details</h2>
+                  <p>Fields marked with * are required.</p>
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="name">Full name <span aria-hidden="true">*</span></label>
+                <input
+                  id="name"
+                  name="name"
+                  value={form.name}
+                  onChange={updateField}
+                  onBlur={() => markTouched("name")}
+                  autoComplete="name"
+                  aria-invalid={Boolean(shownError("name"))}
+                  aria-describedby={shownError("name") ? "name-error" : undefined}
+                />
+                {shownError("name") && <p className="field-error" id="name-error">{shownError("name")}</p>}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="studentId">Student ID <span aria-hidden="true">*</span></label>
+                <input
+                  id="studentId"
+                  name="studentId"
+                  value={form.studentId}
+                  onChange={updateField}
+                  onBlur={() => markTouched("studentId")}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-invalid={Boolean(shownError("studentId"))}
+                  aria-describedby={shownError("studentId") ? "student-id-hint studentId-error" : "student-id-hint"}
+                />
+                <p className="field-hint" id="student-id-hint">Enter exactly 10 digits.</p>
+                {shownError("studentId") && <p className="field-error" id="studentId-error">{shownError("studentId")}</p>}
+              </div>
+
+              <div className="form-row">
+                <div className="form-field">
+                  <label htmlFor="major">Field of study <span aria-hidden="true">*</span></label>
+                  <select
+                    id="major"
+                    name="major"
+                    value={form.major}
+                    onChange={updateField}
+                    onBlur={() => markTouched("major")}
+                    aria-invalid={Boolean(shownError("major"))}
+                    aria-describedby={shownError("major") ? "major-error" : undefined}
+                  >
+                    <option value="">Select a field</option>
+                    <option value="Computer Engineering">Computer Engineering</option>
+                    <option value="Software Engineering">Software Engineering</option>
+                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                    <option value="Cloud Computing">Cloud Computing</option>
+                    <option value="Digital Design">Digital Design</option>
+                  </select>
+                  {shownError("major") && <p className="field-error" id="major-error">{shownError("major")}</p>}
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="year">Year <span aria-hidden="true">*</span></label>
+                  <select
+                    id="year"
+                    name="year"
+                    value={form.year}
+                    onChange={updateField}
+                    onBlur={() => markTouched("year")}
+                    aria-invalid={Boolean(shownError("year"))}
+                    aria-describedby={shownError("year") ? "year-error" : undefined}
+                  >
+                    <option value="">Select year</option>
+                    <option value="1">Year 1</option>
+                    <option value="2">Year 2</option>
+                    <option value="3">Year 3</option>
+                    <option value="4">Year 4</option>
+                  </select>
+                  {shownError("year") && <p className="field-error" id="year-error">{shownError("year")}</p>}
+                </div>
+              </div>
+
+              <div className="form-field">
+                <div className="label-row">
+                  <label htmlFor="bio">Short introduction <span aria-hidden="true">*</span></label>
+                  <span className={form.bio.length >= 180 ? "character-count near-limit" : "character-count"}>
+                    {form.bio.length}/{BIO_LIMIT - 1}
+                  </span>
+                </div>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  rows="4"
+                  maxLength={BIO_LIMIT}
+                  value={form.bio}
+                  onChange={updateField}
+                  onBlur={() => markTouched("bio")}
+                  aria-invalid={Boolean(shownError("bio"))}
+                  aria-describedby={shownError("bio") ? "bio-hint bio-error" : "bio-hint"}
+                ></textarea>
+                <p className="field-hint" id="bio-hint">Write fewer than 200 characters.</p>
+                {shownError("bio") && <p className="field-error" id="bio-error">{shownError("bio")}</p>}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="photo">Profile image <span aria-hidden="true">*</span></label>
+                <input
+                  id="photo"
+                  name="photo"
+                  ref={photoInput}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  onBlur={() => markTouched("photo")}
+                  aria-invalid={Boolean(shownError("photo"))}
+                  aria-describedby={shownError("photo") ? "photo-hint photo-error" : "photo-hint"}
+                />
+                <p className="field-hint" id="photo-hint">Image only, up to 5 MB. It stays in this browser.</p>
+                {photoUrl && <img className="photo-thumbnail" src={photoUrl} alt="Selected profile preview" />}
+                {shownError("photo") && <p className="field-error" id="photo-error">{shownError("photo")}</p>}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="skill">Skills <span className="optional">(optional)</span></label>
+                <div className="skill-entry">
+                  <input
+                    id="skill"
+                    value={skillDraft}
+                    onChange={event => setSkillDraft(event.target.value)}
+                    onKeyDown={handleSkillKeyDown}
+                    maxLength="30"
+                    autoComplete="off"
+                    aria-describedby="skill-hint skill-message"
+                  />
+                  <button type="button" className="add-skill-button" onClick={addSkill}>Add skill</button>
+                </div>
+                <p className="field-hint" id="skill-hint">Press Enter or use the button to add up to 10.</p>
+                <p className="field-hint skill-message" id="skill-message" role="status">{skillMessage}</p>
+                {skills.length > 0 && (
+                  <ul className="skill-list" aria-label="Selected skills">
+                    {skills.map(skill => (
+                      <li key={skill}>
+                        {skill}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${skill}`}
+                          onClick={() => removeSkill(skill)}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {submitted && problemCount > 0 && (
+                <p className="form-summary" role="alert">
+                  Please review the {problemCount} highlighted {problemCount === 1 ? "field" : "fields"}.
+                </p>
+              )}
+
+              <div className="form-actions">
+                <button type="submit" className="save-button">Save profile</button>
+                <button type="button" className="reset-button" onClick={resetForm}>Clear form</button>
+              </div>
+            </form>
+
+            <aside className="preview-area" aria-live="polite">
+              {savedProfile ? (
+                <article className="profile-preview" aria-labelledby="preview-name">
+                  <p className="preview-kicker">Saved profile preview</p>
+                  {photoUrl
+                    ? <img className="preview-photo" src={photoUrl} alt={`Profile portrait of ${savedProfile.name}`} />
+                    : <div className="preview-initials" aria-hidden="true">{makeInitials(savedProfile.name)}</div>}
+                  <h2 id="preview-name">{savedProfile.name}</h2>
+                  <p className="preview-id">Student ID {savedProfile.studentId} · Year {savedProfile.year}</p>
+                  <span className="major-badge">{savedProfile.major}</span>
+                  <p className="preview-bio">{savedProfile.bio}</p>
+                  {savedProfile.skills.length > 0 && (
+                    <ul className="preview-skills" aria-label="Profile skills">
+                      {savedProfile.skills.map(skill => <li key={skill}>{skill}</li>)}
+                    </ul>
+                  )}
+                  <span className="saved-mark">✓ Profile saved</span>
+                </article>
+              ) : (
+                <div className="preview-placeholder">
+                  <span className="placeholder-icon" aria-hidden="true">▤</span>
+                  <h2>Your preview</h2>
+                  <p>Complete the required fields and save to create your profile card.</p>
+                  <div className="placeholder-lines" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              )}
+            </aside>
+          </div>
+
+          <footer className="page-footer">
+            Your photo is previewed locally and is never uploaded.
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ProfileEditor />);
+  </script>
+</body>
+</html>
