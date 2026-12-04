@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle Visibility | Week 12.1</title>
+  <link rel="stylesheet" href="toggle-visibility.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function ToggleVisibility() {
+      const [isVisible, setIsVisible] = useState(false);
+      const [clicks, setClicks] = useState(0);
+
+      function toggleDetails() {
+        setIsVisible(previous => !previous);
+        setClicks(previous => previous + 1);
+      }
+
+      function resetDetails() {
+        setIsVisible(false);
+        setClicks(0);
+      }
+
+      return (
+        <main className="page">
+          <header className="page-heading">
+            <p className="eyebrow">Week 12.1 · React state</p>
+            <h1>Toggle Visibility</h1>
+            <p>Show or hide details with a button and a little React state.</p>
+          </header>
+
+          <section className="learning-card" aria-labelledby="card-title">
+            <div className="card-top">
+              <div className="card-icon" aria-hidden="true">✦</div>
+              <span className={`status-badge${isVisible ? " open" : ""}`} role="status">
+                {isVisible ? "Details open" : "Details hidden"}
+              </span>
+            </div>
+
+            <h2 id="card-title">React Learning Card</h2>
+            <p className="card-description">
+              Explore how state can reveal extra information without reloading the page.
+            </p>
+
+            <button
+              type="button"
+              className="toggle-button"
+              onClick={toggleDetails}
+              aria-expanded={isVisible}
+              aria-controls={isVisible ? "learning-details" : undefined}
+            >
+              {isVisible ? "Hide details" : "Show details"}
+              <span aria-hidden="true">{isVisible ? "−" : "+"}</span>
+            </button>
+
+            {isVisible && (
+              <section className="details" id="learning-details" aria-label="React details">
+                <h3>What is happening?</h3>
+                <article className="detail-item">
+                  <span className="detail-number">01</span>
+                  <div>
+                    <h4>useState</h4>
+                    <p>Stores whether the details are currently visible.</p>
+                  </div>
+                </article>
+                <article className="detail-item">
+                  <span className="detail-number">02</span>
+                  <div>
+                    <h4>Conditional rendering</h4>
+                    <p>Shows this section only when the visibility state is true.</p>
+                  </div>
+                </article>
+                <article className="detail-item">
+                  <span className="detail-number">03</span>
+                  <div>
+                    <h4>Dynamic updates</h4>
+                    <p>React refreshes the display whenever the state changes.</p>
+                  </div>
+                </article>
+              </section>
+            )}
+
+            <footer className="card-footer">
+              <span>Button clicks <strong>{clicks}</strong></span>
+              <button type="button" className="reset-button" onClick={resetDetails}>
+                Reset
+              </button>
+            </footer>
+          </section>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<ToggleVisibility />);
+  </script>
+</body>
+</html>
