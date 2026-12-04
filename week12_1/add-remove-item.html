@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Remove Item | Week 12.1</title>
+  <link rel="stylesheet" href="add-remove-item.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function TaskItem({ task, onToggle, onRemove }) {
+      return (
+        <li className={`task-item${task.completed ? " completed" : ""}`}>
+          <label className="task-label">
+            <input
+              type="checkbox"
+              checked={task.completed}
+              onChange={() => onToggle(task.id)}
+              aria-label={`Mark ${task.text} as ${task.completed ? "active" : "completed"}`}
+            />
+            <span className="task-text">{task.text}</span>
+          </label>
+          <span className={`priority priority-${task.priority.toLowerCase()}`}>
+            {task.priority}
+          </span>
+          <button
+            type="button"
+            className="remove-button"
+            onClick={() => onRemove(task.id)}
+            aria-label={`Remove ${task.text}`}
+          >
+            Remove
+          </button>
+        </li>
+      );
+    }
+
+    function TaskManager() {
+      const [tasks, setTasks] = useState([]);
+      const [input, setInput] = useState("");
+      const [priority, setPriority] = useState("Normal");
+      const [filter, setFilter] = useState("All");
+
+      function addTask(event) {
+        event.preventDefault();
+        const text = input.trim();
+        if (!text) return;
+
+        setTasks(previous => [
+          ...previous,
+          {
+            id: Date.now(),
+            text,
+            priority,
+            completed: false
+          }
+        ]);
+        setInput("");
+        setPriority("Normal");
+      }
+
+      function removeTask(id) {
+        setTasks(previous => previous.filter(task => task.id !== id));
+      }
+
+      function toggleTask(id) {
+        setTasks(previous =>
+          previous.map(task =>
+            task.id === id
+              ? { ...task, completed: !task.completed }
+              : task
+          )
+        );
+      }
+
+      const completedCount = tasks.filter(task => task.completed).length;
+      const remainingCount = tasks.length - completedCount;
+      const progress = tasks.length
+        ? Math.round((completedCount / tasks.length) * 100)
+        : 0;
+      const filteredTasks = tasks.filter(task => {
+        if (filter === "Active") return !task.completed;
+        if (filter === "Completed") return task.completed;
+        return true;
+      });
+
+      return (
+        <main className="app">
+          <header className="page-header">
+            <div>
+              <p className="eyebrow">Week 12.1 · Aswin Khanal</p>
+              <h1>Add Remove Item</h1>
+              <p className="subtitle">
+                Make a list, set priorities, and check off each task as you go.
+              </p>
+            </div>
+            <div className="header-mark" aria-hidden="true">✓</div>
+          </header>
+
+          <section className="stats" aria-label="Task summary">
+            <div className="stat">
+              <span className="stat-label">Total items</span>
+              <strong>{tasks.length}</strong>
+            </div>
+            <div className="stat">
+              <span className="stat-label">To do</span>
+              <strong>{remainingCount}</strong>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Done</span>
+              <strong>{completedCount}</strong>
+            </div>
+          </section>
+
+          <section className="task-panel" aria-label="Task manager">
+            <form className="task-form" onSubmit={addTask}>
+              <label className="sr-only" htmlFor="task-input">New task</label>
+              <input
+                id="task-input"
+                className="task-input"
+                value={input}
+                onChange={event => setInput(event.target.value)}
+                placeholder="What needs to get done?"
+                maxLength={120}
+              />
+              <label className="sr-only" htmlFor="task-priority">Task priority</label>
+              <select
+                id="task-priority"
+                value={priority}
+                onChange={event => setPriority(event.target.value)}
+              >
+                <option value="Low">Low</option>
+                <option value="Normal">Normal</option>
+                <option value="High">High</option>
+              </select>
+              <button className="add-button" type="submit">Add item <span aria-hidden="true">+</span></button>
+            </form>
+
+            <div className="list-toolbar">
+              <h2>Your items</h2>
+              <div className="filters" aria-label="Filter tasks">
+                {["All", "Active", "Completed"].map(item => (
+                  <button
+                    type="button"
+                    key={item}
+                    className={`filter-button${filter === item ? " active" : ""}`}
+                    aria-pressed={filter === item}
+                    onClick={() => setFilter(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredTasks.length === 0 ? (
+              <div className="empty-state" aria-live="polite">
+                <span className="empty-icon" aria-hidden="true">
+                  {tasks.length === 0 ? "＋" : "⌕"}
+                </span>
+                <p>
+                  {tasks.length === 0
+                    ? "Your list is empty. Add your first item above."
+                    : `No ${filter.toLowerCase()} items right now.`}
+                </p>
+              </div>
+            ) : (
+              <ul className="task-list">
+                {filteredTasks.map(task => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    onToggle={toggleTask}
+                    onRemove={removeTask}
+                  />
+                ))}
+              </ul>
+            )}
+
+            <div className="progress-section">
+              <div className="progress-heading">
+                <span>Completion</span>
+                <strong>{progress}%</strong>
+              </div>
+              <div
+                className="progress-track"
+                role="progressbar"
+                aria-label="Task completion"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={progress}
+              >
+                <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+              </div>
+            </div>
+          </section>
+
+          <footer className="page-footer">
+            <span>{remainingCount} {remainingCount === 1 ? "item" : "items"} remaining</span>
+            <button
+              type="button"
+              className="clear-button"
+              disabled={tasks.length === 0}
+              onClick={() => setTasks([])}
+            >
+              Clear all
+            </button>
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<TaskManager />);
+  </script>
+</body>
+</html>

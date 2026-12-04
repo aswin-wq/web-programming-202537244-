@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f1f5f9">
+    <title>Week 12.1 | Study Planner</title>
+    <style>
+      :root {
+        color: #172033;
+        background: #f1f5f9;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 20px;
+        background:
+          radial-gradient(circle at 90% 5%, rgb(191 219 254 / 55%), transparent 28%),
+          #f1f5f9;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        width: min(100%, 760px);
+        margin: 0 auto;
+      }
+
+      .page-header {
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        margin: 0 0 9px;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #172554;
+        font-size: clamp(32px, 6vw, 46px);
+        letter-spacing: -0.04em;
+      }
+
+      .subtitle {
+        margin: 10px 0 0;
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      .planner {
+        overflow: hidden;
+        border: 1px solid #dbe5f1;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 18px 45px rgb(23 37 84 / 8%);
+      }
+
+      .summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 24px;
+        border-bottom: 1px solid #e8eef5;
+      }
+
+      .summary-label {
+        margin: 0 0 4px;
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .summary-count {
+        margin: 0;
+        color: #172554;
+        font-size: 24px;
+        font-weight: 800;
+      }
+
+      .progress-wrap {
+        width: min(48%, 260px);
+      }
+
+      .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 7px;
+        color: #64748b;
+        font-size: 12px;
+      }
+
+      .progress-track {
+        height: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e8eef7;
+      }
+
+      .progress-bar {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        transition: width 0.2s ease;
+      }
+
+      .task-form {
+        display: flex;
+        gap: 10px;
+        padding: 20px 24px;
+      }
+
+      .task-input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 11px 13px;
+        color: #172033;
+      }
+
+      .task-input:focus-visible,
+      button:focus-visible {
+        outline: 3px solid rgb(37 99 235 / 30%);
+        outline-offset: 2px;
+      }
+
+      .button {
+        flex: 0 0 auto;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+      }
+
+      .button-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+
+      .button-primary:hover {
+        background: #1d4ed8;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 9px;
+        margin: 0;
+        padding: 0 24px 20px;
+        list-style: none;
+      }
+
+      .task-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid #e5ebf3;
+        border-radius: 11px;
+        background: #fbfdff;
+        padding: 12px 13px;
+      }
+
+      .task-label {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 11px;
+        color: #334155;
+        line-height: 1.4;
+      }
+
+      .task-label input {
+        width: 17px;
+        height: 17px;
+        flex: 0 0 auto;
+        margin: 0;
+        accent-color: #2563eb;
+      }
+
+      .task-label span {
+        overflow-wrap: anywhere;
+      }
+
+      .task-item.completed .task-label span {
+        color: #94a3b8;
+        text-decoration: line-through;
+      }
+
+      .delete-button {
+        border: 0;
+        background: transparent;
+        color: #b91c1c;
+        padding: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .delete-button:hover {
+        color: #7f1d1d;
+        text-decoration: underline;
+      }
+
+      .empty-state {
+        margin: 0 24px 20px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 11px;
+        color: #64748b;
+        padding: 24px;
+        text-align: center;
+      }
+
+      .planner-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-top: 1px solid #e8eef5;
+        padding: 15px 24px;
+      }
+
+      .footer-note {
+        margin: 0;
+        color: #64748b;
+        font-size: 12px;
+      }
+
+      .clear-button {
+        border: 0;
+        background: transparent;
+        color: #475569;
+        padding: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .clear-button:hover:not(:disabled) {
+        color: #1d4ed8;
+      }
+
+      .clear-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      @media (max-width: 560px) {
+        body {
+          padding: 30px 14px;
+        }
+
+        .summary,
+        .planner-footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .progress-wrap {
+          width: 100%;
+        }
+
+        .task-form {
+          flex-direction: column;
+          padding: 17px;
+        }
+
+        .task-list {
+          padding: 0 17px 17px;
+        }
+
+        .planner-footer {
+          padding: 15px 17px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <p class="eyebrow">Week 12.1 · Aswin Khanal</p>
+        <h1>Study Planner</h1>
+        <p class="subtitle">Keep track of your learning goals and see your progress as you go.</p>
+      </header>
+
+      <section class="planner" aria-label="Study planner">
+        <div class="summary">
+          <div>
+            <p class="summary-label">Tasks completed</p>
+            <p class="summary-count" id="task-count" aria-live="polite">0 / 0</p>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Overall progress</span>
+              <span id="progress-value">0%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Study tasks completed"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="task-form" id="task-form">
+          <input
+            class="task-input"
+            id="task-input"
+            type="text"
+            placeholder="Add a learning goal..."
+            aria-label="New learning goal"
+            required
+            maxlength="120"
+          >
+          <button class="button button-primary" type="submit">Add goal</button>
+        </form>
+
+        <ul class="task-list" id="task-list" aria-label="Learning goals"></ul>
+        <p class="empty-state" id="empty-state" hidden>
+          No goals yet. Add one above to get started.
+        </p>
+
+        <footer class="planner-footer">
+          <p class="footer-note" id="footer-note" aria-live="polite"></p>
+          <button class="clear-button" id="clear-button" type="button" disabled>
+            Clear completed
+          </button>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      let nextTaskId = 4;
+      let tasks = [
+        { id: 1, title: "Review React component basics", completed: true },
+        { id: 2, title: "Practice using props and state", completed: false },
+        { id: 3, title: "Build a responsive page layout", completed: false }
+      ];
+
+      const taskList = document.getElementById("task-list");
+      const taskInput = document.getElementById("task-input");
+      const taskCount = document.getElementById("task-count");
+      const progressValue = document.getElementById("progress-value");
+      const progressBar = document.getElementById("progress-bar");
+      const progressTrack = document.querySelector(".progress-track");
+      const emptyState = document.getElementById("empty-state");
+      const footerNote = document.getElementById("footer-note");
+      const clearButton = document.getElementById("clear-button");
+
+      function renderTasks() {
+        const completedCount = tasks.filter(task => task.completed).length;
+        const percentage = tasks.length
+          ? Math.round((completedCount / tasks.length) * 100)
+          : 0;
+
+        taskCount.textContent = `${completedCount} / ${tasks.length}`;
+        progressValue.textContent = `${percentage}%`;
+        progressBar.style.width = `${percentage}%`;
+        progressTrack.setAttribute("aria-valuenow", percentage);
+        emptyState.hidden = tasks.length > 0;
+        clearButton.disabled = completedCount === 0;
+        footerNote.textContent = tasks.length === 0
+          ? "Add a goal to start making progress."
+          : completedCount === tasks.length
+            ? "All goals completed. Great work!"
+            : `${tasks.length - completedCount} goal${tasks.length - completedCount === 1 ? "" : "s"} left to complete.`;
+
+        taskList.replaceChildren();
+
+        tasks.forEach(task => {
+          const item = document.createElement("li");
+          item.className = `task-item${task.completed ? " completed" : ""}`;
+
+          const label = document.createElement("label");
+          label.className = "task-label";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = task.completed;
+          checkbox.setAttribute("aria-label", `Complete ${task.title}`);
+          checkbox.addEventListener("change", () => {
+            tasks = tasks.map(current =>
+              current.id === task.id
+                ? { ...current, completed: checkbox.checked }
+                : current
+            );
+            renderTasks();
+          });
+
+          const title = document.createElement("span");
+          title.textContent = task.title;
+          label.append(checkbox, title);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete-button";
+          deleteButton.type = "button";
+          deleteButton.textContent = "Remove";
+          deleteButton.setAttribute("aria-label", `Remove ${task.title}`);
+          deleteButton.addEventListener("click", () => {
+            tasks = tasks.filter(current => current.id !== task.id);
+            renderTasks();
+          });
+
+          item.append(label, deleteButton);
+          taskList.append(item);
+        });
+      }
+
+      document.getElementById("task-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const title = taskInput.value.trim();
+
+        if (!title) return;
+
+        tasks = [...tasks, { id: nextTaskId++, title, completed: false }];
+        taskInput.value = "";
+        renderTasks();
+        taskInput.focus();
+      });
+
+      clearButton.addEventListener("click", () => {
+        tasks = tasks.filter(task => !task.completed);
+        renderTasks();
+      });
+
+      renderTasks();
+    </script>
+  </body>
+</html>
