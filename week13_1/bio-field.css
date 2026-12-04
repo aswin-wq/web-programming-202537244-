@@ -134,7 +134,7 @@ button:focus-visible {
   transition: width 0.15s ease, background-color 0.15s ease;
 }
 
-.warning + span ~ .progress-track .progress-fill {
+.progress-fill.warning-progress {
   background: #dc2626;
 }
 

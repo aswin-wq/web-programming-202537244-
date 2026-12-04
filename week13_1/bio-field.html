@@ -54,8 +54,9 @@
       bioCount.className = remaining < 20 ? "warning" : "normal";
       bioStatus.textContent = remaining === 0
         ? "Character limit reached"
-        : `${remaining} characters remaining`;
+        : `${remaining} ${remaining === 1 ? "character" : "characters"} remaining`;
       bioProgress.style.width = `${(length / BIO_LIMIT) * 100}%`;
+      bioProgress.classList.toggle("warning-progress", remaining < 20);
       clearButton.disabled = length === 0;
     }
 
