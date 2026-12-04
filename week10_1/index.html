@@ -3,71 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Khanal Aswin's web programming portfolio, skills, and course projects.">
-  <title>Khanal Aswin | Portfolio</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Khanal Aswin's Web Programming portfolio and source repository.">
+  <title>My Portfolio | Khanal Aswin</title>
+  <link rel="stylesheet" href="submission.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header>
-    <a href="#home">Khanal Aswin</a>
-    <nav aria-label="Main navigation">
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-    </nav>
+  <header class="hero">
+    <h1>My Portfolio</h1>
+    <p class="tagline">Personal portfolio website and source repository.</p>
+    <ul class="identity-pills" aria-label="Student details">
+      <li>Khanal Aswin</li>
+      <li>202537244</li>
+      <li>Gachon University</li>
+    </ul>
   </header>
 
-  <main id="main-content">
-    <section class="hero" id="home" aria-labelledby="intro-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Web Programming Student</p>
-        <h1 id="intro-title">Hello, I'm Khanal Aswin.</h1>
-        <p>I'm a student learning web programming and building projects as part of my coursework.</p>
-        <a class="button-link" href="#projects">Explore my projects</a>
-      </div>
-      <img class="profile-photo" src="profile-placeholder.svg" alt="Neutral profile portrait placeholder" width="180" height="180">
-    </section>
-
-    <section class="content-section" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">About me</h2>
-      <p>
-        I enjoy turning what I learn in class into useful, interactive web experiences.
-        I'm currently growing my skills through hands-on course projects.
-      </p>
-    </section>
-
-    <section class="content-section" id="skills" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
-      <ul class="skill-list">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-      </ul>
-    </section>
-
-    <section class="content-section" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Course projects</h2>
-      <div class="project-grid">
-        <article class="project-card">
-          <h3>Book Search App</h3>
-          <p>A course project for searching and exploring books on the web.</p>
-          <a href="https://github.com/aswin-wq/web-programming-202537244-/blob/main/week7/booksearch.html">
-            View project source
-          </a>
-        </article>
-        <article class="project-card">
-          <h3>Responsive Campus Image</h3>
-          <p>A responsive image demo built to practice modern HTML image techniques.</p>
-          <a href="https://github.com/aswin-wq/web-programming-202537244-/blob/main/week9_2/responsive-picture.html">
-            View project source
-          </a>
-        </article>
+  <main>
+    <section class="student-card" aria-labelledby="student-info-title">
+      <h2 id="student-info-title">Student Information</h2>
+      <dl class="student-grid">
+        <div class="detail">
+          <dt>Student</dt>
+          <dd>Khanal Aswin</dd>
+        </div>
+        <div class="detail">
+          <dt>Student ID</dt>
+          <dd>202537244</dd>
+        </div>
+        <div class="detail">
+          <dt>Course</dt>
+          <dd>Web Programming</dd>
+        </div>
+      </dl>
+      <p class="description">This page links to my personal portfolio and its source code.</p>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/aswin-wq/portfolio" target="_blank" rel="noopener noreferrer">
+          Open GitHub Repository <span aria-hidden="true">&#8599;</span>
+        </a>
+        <a class="button button-secondary" href="https://aswin-wq.github.io/portfolio/" target="_blank" rel="noopener noreferrer">
+          Open Live Portfolio <span aria-hidden="true">&#8599;</span>
+        </a>
       </div>
     </section>
+
+    <p class="back-link">
+      <a href="https://github.com/aswin-wq/web-programming-202537244-/tree/main/week10_1">
+        &#8592; Back to Week 10_1 tasks
+      </a>
+    </p>
   </main>
-  <footer>
-    <p>Web Programming portfolio by Khanal Aswin.</p>
-  </footer>
 </body>
 </html>

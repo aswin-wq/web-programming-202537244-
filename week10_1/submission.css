@@ -1,0 +1,191 @@
+:root {
+  color-scheme: light;
+  color: #172033;
+  background: #eef0ff;
+  font: 16px/1.5 Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a:focus-visible {
+  outline: 3px solid #111827;
+  outline-offset: 4px;
+}
+
+.hero {
+  min-height: 340px;
+  padding: 18px 20px 48px;
+  color: #ffffff;
+  background: #303bff;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(4rem, 9vw, 8.5rem);
+  font-weight: 750;
+  letter-spacing: -0.075em;
+  line-height: 0.95;
+}
+
+.tagline {
+  margin: 30px 0 24px;
+  text-align: center;
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+}
+
+.identity-pills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.identity-pills li {
+  padding: 8px 15px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 0.9rem;
+}
+
+main {
+  width: min(1128px, calc(100% - 48px));
+  margin: 38px auto 28px;
+}
+
+.student-card {
+  padding: 30px;
+  border: 2px solid #283142;
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.student-card h2 {
+  margin: 0 0 22px;
+  font-size: 1.65rem;
+  line-height: 1.25;
+}
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.detail {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid #cbd1ff;
+  border-radius: 13px;
+  background: #eef0ff;
+}
+
+.detail dt {
+  margin-bottom: 3px;
+  color: #52617b;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.detail dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.description {
+  margin: 18px 0 20px;
+  color: #52617b;
+  font-size: 1.08rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 120ms ease;
+}
+
+.button:hover {
+  filter: brightness(0.94);
+}
+
+.button-primary {
+  color: #ffffff;
+  background: #303bff;
+}
+
+.button-secondary {
+  color: #172033;
+  background: #ffe45c;
+}
+
+.back-link {
+  margin: 24px 0 0;
+}
+
+.back-link a {
+  color: #27344a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    min-height: 300px;
+    padding: 22px 18px 38px;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.4rem, 14vw, 6rem);
+  }
+
+  .tagline {
+    margin-top: 26px;
+  }
+
+  main {
+    width: calc(100% - 32px);
+    margin-top: 24px;
+  }
+
+  .student-card {
+    padding: 22px;
+  }
+
+  .student-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
