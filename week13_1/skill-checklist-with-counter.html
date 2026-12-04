@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Checklist with Counter | Week 13.1</title>
+  <link rel="stylesheet" href="skill-checklist-with-counter.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const maxSkills = 3;
+    const skills = ["HTML", "CSS", "JavaScript", "React", "TypeScript", "Python"];
+
+    function SkillChecklist() {
+      const [selectedSkills, setSelectedSkills] = useState([]);
+      const atLimit = selectedSkills.length >= maxSkills;
+      const progress = (selectedSkills.length / maxSkills) * 100;
+
+      function updateSkill(skill, checked) {
+        setSelectedSkills(previous => {
+          if (checked) {
+            if (previous.length >= maxSkills || previous.includes(skill)) return previous;
+            return [...previous, skill];
+          }
+          return previous.filter(item => item !== skill);
+        });
+      }
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 13.1 · React state</p>
+            <h1>Skill Checklist</h1>
+            <p>Choose the skills you have practiced. Pick up to three.</p>
+          </header>
+
+          <section className="checklist-card" aria-labelledby="checklist-heading">
+            <div className="card-heading">
+              <div>
+                <p className="section-label">Your learning toolkit</p>
+                <h2 id="checklist-heading">Programming skills</h2>
+              </div>
+              <span className="sparkle" aria-hidden="true">✦</span>
+            </div>
+
+            <div className="counter-row">
+              <div>
+                <span className="counter-label">Selected</span>
+                <p className="counter-hint">Choose up to {maxSkills}</p>
+              </div>
+              <output className="skill-count" aria-live="polite">
+                {selectedSkills.length}<span> / {maxSkills}</span>
+              </output>
+            </div>
+
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-label="Skill selection limit"
+              aria-valuemin="0"
+              aria-valuemax={maxSkills}
+              aria-valuenow={selectedSkills.length}
+            >
+              <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+            </div>
+
+            <p className={`limit-message${atLimit ? " visible" : ""}`} role="status">
+              {atLimit ? "Three selected. Uncheck one to choose a different skill." : `${maxSkills - selectedSkills.length} ${maxSkills - selectedSkills.length === 1 ? "spot" : "spots"} left to choose.`}
+            </p>
+
+            <fieldset className="skill-fieldset">
+              <legend className="sr-only">Choose programming skills</legend>
+              <div className="skill-grid">
+                {skills.map((skill, index) => {
+                  const checked = selectedSkills.includes(skill);
+                  const disabled = atLimit && !checked;
+                  return (
+                    <label
+                      className={`skill-option${checked ? " selected" : ""}${disabled ? " locked" : ""}`}
+                      key={skill}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={disabled}
+                        onChange={event => updateSkill(skill, event.target.checked)}
+                      />
+                      <span className="skill-number">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="skill-name">{skill}</span>
+                      <span className="checkmark" aria-hidden="true">{checked ? "✓" : "+"}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <section className="selection-panel" aria-label="Selected skills" aria-live="polite">
+              <div className="selection-heading">
+                <h3>Your selection</h3>
+                <button
+                  type="button"
+                  className="clear-button"
+                  onClick={() => setSelectedSkills([])}
+                  disabled={selectedSkills.length === 0}
+                >
+                  Clear
+                </button>
+              </div>
+              {selectedSkills.length === 0 ? (
+                <p className="empty-selection">Your chosen skills will show up here.</p>
+              ) : (
+                <ul className="selected-skills">
+                  {selectedSkills.map(skill => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </section>
+
+          <footer className="page-footer">
+            You can change your choices at any time.
+          </footer>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<SkillChecklist />);
+  </script>
+</body>
+</html>
