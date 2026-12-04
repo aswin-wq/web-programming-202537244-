@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Feedback | Week 13.1</title>
+  <link rel="stylesheet" href="course-feedback-form.css">
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const topics = ["HTML", "CSS", "JavaScript", "Git", "React"];
+
+    function CourseFeedbackForm() {
+      const [name, setName] = useState("");
+      const [studentId, setStudentId] = useState("");
+      const [rating, setRating] = useState("");
+      const [selectedTopics, setSelectedTopics] = useState([]);
+      const [comments, setComments] = useState("");
+      const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+      const [submitted, setSubmitted] = useState(false);
+
+      const errors = {
+        name: name.trim() ? "" : "Enter your name.",
+        studentId: /^\d{9}$/.test(studentId) ? "" : "Student ID must be exactly 9 digits.",
+        rating: rating ? "" : "Choose a course rating."
+      };
+
+      function toggleTopic(topic) {
+        setSelectedTopics(previous =>
+          previous.includes(topic)
+            ? previous.filter(item => item !== topic)
+            : [...previous, topic]
+        );
+      }
+
+      function submitFeedback(event) {
+        event.preventDefault();
+        setAttemptedSubmit(true);
+        if (Object.values(errors).some(Boolean)) return;
+        setSubmitted(true);
+      }
+
+      function resetForm() {
+        setName("");
+        setStudentId("");
+        setRating("");
+        setSelectedTopics([]);
+        setComments("");
+        setAttemptedSubmit(false);
+        setSubmitted(false);
+      }
+
+      if (submitted) {
+        return (
+          <main className="page">
+            <section className="thank-you-card" role="status">
+              <span className="success-icon" aria-hidden="true">✓</span>
+              <p className="eyebrow">Feedback received</p>
+              <h1>Thanks, {name.trim()}!</h1>
+              <p className="thank-you-copy">
+                Your course feedback has been recorded in this demo.
+              </p>
+              <div className="response-summary">
+                <span>Your rating</span>
+                <strong>{rating} / 5 stars</strong>
+                <span>Topics selected</span>
+                <strong>{selectedTopics.length ? selectedTopics.join(", ") : "None selected"}</strong>
+              </div>
+              <button type="button" className="submit-button" onClick={resetForm}>
+                Send another response
+              </button>
+              <p className="privacy-note">This page does not send or store your information.</p>
+            </section>
+          </main>
+        );
+      }
+
+      return (
+        <main className="page">
+          <header className="page-header">
+            <p className="eyebrow">Week 13.1 · Course feedback</p>
+            <h1>Help us improve the course</h1>
+            <p>Share a quick rating and tell us which topics worked well for you.</p>
+          </header>
+
+          <form className="feedback-card" onSubmit={submitFeedback} noValidate>
+            <div className="form-section">
+              <div className="section-heading">
+                <span className="section-icon" aria-hidden="true">01</span>
+                <div>
+                  <h2>About you</h2>
+                  <p>Your student details stay in this page.</p>
+                </div>
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="student-name">Student name <span aria-hidden="true">*</span></label>
+                <input
+                  id="student-name"
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  autoComplete="name"
+                  aria-invalid={attemptedSubmit && Boolean(errors.name)}
+                  aria-describedby={attemptedSubmit && errors.name ? "name-error" : undefined}
+                  placeholder="Enter your name"
+                />
+                {attemptedSubmit && errors.name && <p className="field-error" id="name-error">{errors.name}</p>}
+              </div>
+
+              <div className="form-field">
+                <label htmlFor="student-id">Student ID <span aria-hidden="true">*</span></label>
+                <input
+                  id="student-id"
+                  inputMode="numeric"
+                  value={studentId}
+                  onChange={event => setStudentId(event.target.value)}
+                  autoComplete="off"
+                  aria-invalid={attemptedSubmit && Boolean(errors.studentId)}
+                  aria-describedby={attemptedSubmit && errors.studentId ? "student-id-hint student-id-error" : "student-id-hint"}
+                  placeholder="9-digit ID"
+                />
+                <p className="field-hint" id="student-id-hint">Use exactly 9 numbers.</p>
+                {attemptedSubmit && errors.studentId && <p className="field-error" id="student-id-error">{errors.studentId}</p>}
+              </div>
+            </div>
+
+            <div className="form-section">
+              <fieldset className="rating-fieldset">
+                <legend>How would you rate the course? <span aria-hidden="true">*</span></legend>
+                <div className="rating-options">
+                  {[1, 2, 3, 4, 5].map(value => (
+                    <label className={`rating-choice${Number(rating) === value ? " selected" : ""}`} key={value}>
+                      <input
+                        type="radio"
+                        name="course-rating"
+                        value={value}
+                        checked={Number(rating) === value}
+                        onChange={event => setRating(event.target.value)}
+                        aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                      />
+                      <span className="rating-stars" aria-hidden="true">{"★".repeat(value)}</span>
+                      <span className="rating-number">{value}</span>
+                    </label>
+                  ))}
+                </div>
+                {attemptedSubmit && errors.rating && <p className="field-error" role="alert">{errors.rating}</p>}
+              </fieldset>
+            </div>
+
+            <div className="form-section">
+              <fieldset className="topics-fieldset">
+                <legend>Which topics were most useful?</legend>
+                <div className="topic-options">
+                  {topics.map(topic => (
+                    <label className={`topic-choice${selectedTopics.includes(topic) ? " selected" : ""}`} key={topic}>
+                      <input
+                        type="checkbox"
+                        checked={selectedTopics.includes(topic)}
+                        onChange={() => toggleTopic(topic)}
+                      />
+                      <span>{topic}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+
+            <div className="form-section comments-section">
+              <div className="comment-heading">
+                <label htmlFor="comments">Additional comments <span className="optional">(optional)</span></label>
+                <span className="character-count">{comments.length}/300</span>
+              </div>
+              <textarea
+                id="comments"
+                value={comments}
+                onChange={event => setComments(event.target.value)}
+                maxLength="300"
+                rows="4"
+                placeholder="What should we keep or change?"
+              ></textarea>
+            </div>
+
+            {attemptedSubmit && Object.values(errors).some(Boolean) && (
+              <p className="form-error" role="alert">Please check the required fields above.</p>
+            )}
+
+            <button type="submit" className="submit-button">Submit feedback</button>
+            <p className="form-note">Required fields are marked with an asterisk.</p>
+          </form>
+        </main>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<CourseFeedbackForm />);
+  </script>
+</body>
+</html>
