@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Counter with History | Week 12.2</title>
+  <link rel="stylesheet" href="counter-with-history.css">
+</head>
+
+<body>
+  <main class="counter-app">
+    <header class="page-header">
+      <p class="eyebrow">Week 12.2 · JavaScript state</p>
+      <h1>Counter with History</h1>
+      <p>Change the count, review the last five values, or undo your most recent step.</p>
+    </header>
+
+    <section class="counter-card" aria-label="Counter controls">
+      <p class="count-label">Current count</p>
+      <output id="count" class="count-value" aria-live="polite">0</output>
+
+      <div class="counter-controls">
+        <button type="button" class="change-button" id="increase">+1</button>
+        <button type="button" class="change-button decrease-button" id="decrease">−1</button>
+      </div>
+
+      <div class="secondary-controls">
+        <button type="button" class="utility-button" id="reset">Reset</button>
+        <button type="button" class="utility-button undo-button" id="undo" disabled>Undo</button>
+      </div>
+    </section>
+
+    <section class="history-card" aria-labelledby="history-heading">
+      <div class="history-heading">
+        <div>
+          <p class="eyebrow">Recent changes</p>
+          <h2 id="history-heading">History</h2>
+        </div>
+        <span class="history-limit">Last 5</span>
+      </div>
+      <ol id="history" class="history-list" aria-label="Last five counter values" aria-live="polite"></ol>
+    </section>
+
+    <footer class="page-footer">
+      <span>Use Undo to return to the previous saved count.</span>
+    </footer>
+  </main>
+
+  <script>
+    let count = 0;
+    let history = [0];
+
+    const countDisplay = document.getElementById("count");
+    const historyList = document.getElementById("history");
+    const undoButton = document.getElementById("undo");
+
+    function render() {
+      countDisplay.textContent = count;
+      undoButton.disabled = history.length <= 1;
+      historyList.replaceChildren();
+
+      history.forEach((value, index) => {
+        const entry = document.createElement("li");
+        entry.className = index === history.length - 1 ? "history-entry current" : "history-entry";
+        entry.textContent = value;
+        if (index === history.length - 1) {
+          entry.setAttribute("aria-label", `${value}, current count`);
+        }
+        historyList.appendChild(entry);
+      });
+    }
+
+    function saveCount(nextCount) {
+      count = nextCount;
+      history = [...history, count].slice(-5);
+      render();
+    }
+
+    document.getElementById("increase").addEventListener("click", () => {
+      saveCount(count + 1);
+    });
+
+    document.getElementById("decrease").addEventListener("click", () => {
+      saveCount(count - 1);
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      saveCount(0);
+    });
+
+    undoButton.addEventListener("click", () => {
+      if (history.length <= 1) return;
+      history = history.slice(0, -1);
+      count = history[history.length - 1];
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
