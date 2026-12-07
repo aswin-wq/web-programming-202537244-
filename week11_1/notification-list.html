@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive React notification list with filters and read controls.">
+  <title>Notification List</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #25283a;
+      background: #f3f5f8;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: min(820px, calc(100% - 32px));
+      margin: 40px auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #68758a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); }
+
+    .unread-count {
+      border: 1px solid #d5deeb;
+      border-radius: 999px;
+      background: #fff;
+      padding: 8px 13px;
+      color: #36588d;
+      white-space: nowrap;
+    }
+
+    .unread-count strong { font-size: 18px; }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid #dfe4ec;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgb(23 32 51 / 6%);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .panel-heading h2 { margin: 0; font-size: 17px; }
+    .panel-body { padding: 18px 22px 22px; }
+
+    .toolbar,
+    .filter-list,
+    .notification-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar {
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-list { flex-wrap: wrap; }
+
+    .button {
+      min-height: 38px;
+      border: 1px solid #d6deea;
+      border-radius: 9px;
+      background: #fff;
+      color: #3e4a5b;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .button:hover { background: #f5f7fa; }
+
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #7398ce;
+      outline-offset: 2px;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .button-primary {
+      border-color: #315d9c;
+      background: #315d9c;
+      color: #fff;
+    }
+
+    .button-primary:hover { background: #244a80; }
+
+    .button-filter[aria-pressed="true"] {
+      border-color: #c6d6ef;
+      background: #edf4ff;
+      color: #244a80;
+    }
+
+    .button-remove { color: #9c3d4c; }
+
+    .notification-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .notification {
+      display: grid;
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 13px;
+      border: 1px solid #e6eaf0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .notification.is-unread { background: #f8fbff; }
+
+    .unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .is-unread .unread-dot { background: #3974bd; }
+    .notification-copy { min-width: 0; }
+
+    .notification-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .category {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .category-course { background: #eaf2ff; color: #315d9c; }
+    .category-reminder { background: #fff2df; color: #895719; }
+    .category-account { background: #e9f6ed; color: #32724a; }
+
+    .notification-date { color: #7a8492; font-size: 12px; }
+    .notification h3 { margin: 0; font-size: 15px; }
+    .notification p { margin: 4px 0 0; color: #68758a; font-size: 13px; }
+
+    .empty-state {
+      margin: 14px 0 0;
+      border: 1px dashed #cbd4e1;
+      border-radius: 12px;
+      padding: 22px;
+      color: #68758a;
+      text-align: center;
+    }
+
+    .compose-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 165px;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #edf0f5;
+    }
+
+    .compose-form label {
+      display: grid;
+      gap: 6px;
+      color: #596679;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .compose-form label:first-child { grid-column: 1 / -1; }
+
+    .compose-form input,
+    .compose-form select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #d6deea;
+      border-radius: 8px;
+      background: #fff;
+      color: #25283a;
+      padding: 8px 10px;
+    }
+
+    .compose-form button { align-self: end; }
+
+    .status-message {
+      min-height: 1.5em;
+      margin: 8px 0 0;
+      color: #315d9c;
+      font-size: 13px;
+    }
+
+    @media (max-width: 620px) {
+      .page { margin: 24px auto; }
+      .page-header { align-items: flex-start; flex-direction: column; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .panel-heading, .panel-body { padding: 16px; }
+      .notification { grid-template-columns: 10px minmax(0, 1fr); align-items: start; }
+      .notification-actions { grid-column: 2; }
+      .notification-actions .button { flex: 1; }
+      .compose-form { grid-template-columns: 1fr; }
+      .compose-form label:first-child { grid-column: auto; }
+      .compose-form button { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" id="root"></main>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const initialNotifications = [
+      {
+        id: 1,
+        category: "course",
+        title: "New programming lab",
+        message: "The component practice is ready in the course space.",
+        date: "Today",
+        read: false
+      },
+      {
+        id: 2,
+        category: "reminder",
+        title: "Project check-in this week",
+        message: "Review your task list before the Friday check-in.",
+        date: "Yesterday",
+        read: false
+      },
+      {
+        id: 3,
+        category: "account",
+        title: "Settings saved",
+        message: "Your notification preferences were updated.",
+        date: "Dec 5",
+        read: true
+      }
+    ];
+
+    const categoryLabels = {
+      course: "Course",
+      reminder: "Reminder",
+      account: "Account"
+    };
+
+    function NotificationItem({ item, onToggle, onRemove }) {
+      return (
+        <li className={`notification${item.read ? "" : " is-unread"}`}>
+          <span className="unread-dot" aria-hidden="true"></span>
+          <div className="notification-copy">
+            <div className="notification-meta">
+              <span className={`category category-${item.category}`}>
+                {categoryLabels[item.category]}
+              </span>
+              <span className="notification-date">{item.date}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.message}</p>
+          </div>
+          <div className="notification-actions">
+            <button className="button" type="button" onClick={() => onToggle(item.id)}>
+              {item.read ? "Mark unread" : "Mark read"}
+            </button>
+            <button
+              className="button button-remove"
+              type="button"
+              aria-label={`Remove ${item.title}`}
+              onClick={() => onRemove(item.id)}
+            >
+              Remove
+            </button>
+          </div>
+        </li>
+      );
+    }
+
+    function App() {
+      const [notifications, setNotifications] = useState(initialNotifications);
+      const [filter, setFilter] = useState("all");
+      const [title, setTitle] = useState("");
+      const [message, setMessage] = useState("");
+      const [category, setCategory] = useState("course");
+      const [nextId, setNextId] = useState(4);
+      const [status, setStatus] = useState("");
+      const unreadCount = notifications.filter(item => !item.read).length;
+      const filteredNotifications = notifications.filter(item => {
+        if (filter === "unread") return !item.read;
+        if (filter === "read") return item.read;
+        return true;
+      });
+
+      function toggleRead(id) {
+        setNotifications(current => current.map(item =>
+          item.id === id ? { ...item, read: !item.read } : item
+        ));
+        setStatus("Notification status updated.");
+      }
+
+      function removeNotification(id) {
+        setNotifications(current => current.filter(item => item.id !== id));
+        setStatus("Notification removed.");
+      }
+
+      function markAllRead() {
+        setNotifications(current => current.map(item => ({ ...item, read: true })));
+        setStatus("All notifications are marked as read.");
+      }
+
+      function clearNotifications() {
+        setNotifications([]);
+        setStatus("The notification list is empty.");
+      }
+
+      function addNotification(event) {
+        event.preventDefault();
+        const cleanTitle = title.trim();
+        const cleanMessage = message.trim();
+
+        if (!cleanTitle || !cleanMessage) {
+          setStatus("Enter both a title and a message.");
+          return;
+        }
+
+        setNotifications(current => [{
+          id: nextId,
+          category,
+          title: cleanTitle,
+          message: cleanMessage,
+          date: "Just now",
+          read: false
+        }, ...current]);
+        setNextId(id => id + 1);
+        setTitle("");
+        setMessage("");
+        setFilter("all");
+        setStatus("Notification added.");
+      }
+
+      return (
+        <>
+          <header className="page-header">
+            <div>
+              <p className="eyebrow">Week 11 · React state</p>
+              <h1>Notification list</h1>
+            </div>
+            <div className="unread-count" role="status" aria-live="polite">
+              <strong>{unreadCount}</strong> unread
+            </div>
+          </header>
+
+          <section className="panel" aria-labelledby="notifications-heading">
+            <header className="panel-heading">
+              <h2 id="notifications-heading">Recent updates</h2>
+              <span>{notifications.length} total</span>
+            </header>
+            <div className="panel-body">
+              <div className="toolbar">
+                <div className="filter-list" role="group" aria-label="Filter notifications">
+                  {["all", "unread", "read"].map(option => {
+                    const count = option === "all"
+                      ? notifications.length
+                      : notifications.filter(item => item.read === (option === "read")).length;
+
+                    return (
+                      <button
+                        className="button button-filter"
+                        type="button"
+                        aria-pressed={filter === option}
+                        key={option}
+                        onClick={() => setFilter(option)}
+                      >
+                        {option[0].toUpperCase() + option.slice(1)} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="filter-list">
+                  <button
+                    className="button"
+                    type="button"
+                    disabled={unreadCount === 0}
+                    onClick={markAllRead}
+                  >
+                    Mark all read
+                  </button>
+                  <button
+                    className="button button-remove"
+                    type="button"
+                    disabled={notifications.length === 0}
+                    onClick={clearNotifications}
+                  >
+                    Clear list
+                  </button>
+                </div>
+              </div>
+
+              {filteredNotifications.length ? (
+                <ul className="notification-list" aria-live="polite">
+                  {filteredNotifications.map(item => (
+                    <NotificationItem
+                      item={item}
+                      key={item.id}
+                      onToggle={toggleRead}
+                      onRemove={removeNotification}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty-state">
+                  {notifications.length
+                    ? `No ${filter} notifications to show.`
+                    : "No notifications yet. Add one below."}
+                </p>
+              )}
+
+              <form className="compose-form" onSubmit={addNotification}>
+                <label>
+                  Title
+                  <input
+                    value={title}
+                    onChange={event => setTitle(event.target.value)}
+                    placeholder="e.g. Lab reminder"
+                    required
+                  />
+                </label>
+                <label>
+                  Category
+                  <select
+                    value={category}
+                    onChange={event => setCategory(event.target.value)}
+                  >
+                    <option value="course">Course</option>
+                    <option value="reminder">Reminder</option>
+                    <option value="account">Account</option>
+                  </select>
+                </label>
+                <label>
+                  Message
+                  <input
+                    value={message}
+                    onChange={event => setMessage(event.target.value)}
+                    placeholder="Add a short detail"
+                    required
+                  />
+                </label>
+                <button className="button button-primary" type="submit">
+                  Add notification
+                </button>
+              </form>
+              <p className="status-message" role="status" aria-live="polite">{status}</p>
+            </div>
+          </section>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
