@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A small student dashboard built from reusable React cards.">
+  <title>My Learning Cards</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #202a24;
+      background: #f2f5ef;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    button, input { font: inherit; }
+
+    button { cursor: pointer; }
+
+    main {
+      width: min(1040px, calc(100% - 32px));
+      margin: 40px auto;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .page-heading p {
+      margin: 0 0 5px;
+      color: #65756a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); }
+
+    .week-tag {
+      padding: 7px 11px;
+      border: 1px solid #d5dfd3;
+      border-radius: 999px;
+      background: #fff;
+      color: #48604d;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid #dce4da;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgb(27 45 32 / 6%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      border-bottom: 1px solid #edf1eb;
+    }
+
+    .card-kicker {
+      margin: 0 0 3px;
+      color: #728174;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .card-header h2 { margin: 0; font-size: 18px; }
+
+    .collapse-button,
+    .action-button,
+    .remove-button {
+      min-height: 38px;
+      border: 1px solid #cedacd;
+      border-radius: 9px;
+      background: #fff;
+      color: #344a39;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .collapse-button { padding: 7px 10px; }
+    .action-button { padding: 8px 12px; }
+
+    .collapse-button:hover,
+    .action-button:hover,
+    .remove-button:hover { background: #f2f6f0; }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #7ba982;
+      outline-offset: 2px;
+    }
+
+    .card-content { padding: 20px; }
+    .card-content[hidden] { display: none; }
+
+    .profile-name { margin: 0; font-size: 24px; }
+    .profile-details { margin: 6px 0 0; color: #65756a; }
+
+    .course-list,
+    .goal-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .course-item,
+    .goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #e5ebe3;
+      border-radius: 10px;
+      background: #fafcf9;
+    }
+
+    .course-item span,
+    .goal-item span { overflow-wrap: anywhere; }
+
+    .remove-button {
+      min-height: 32px;
+      padding: 5px 8px;
+      color: #8b3c35;
+    }
+
+    .course-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .course-form label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .course-form input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #cedacd;
+      border-radius: 9px;
+    }
+
+    .form-message {
+      min-height: 1.5em;
+      margin: 8px 0 0;
+      color: #48604d;
+      font-size: 13px;
+    }
+
+    .goal-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .goal-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: #3d7650;
+    }
+
+    .goal-item.is-complete span { color: #718074; text-decoration: line-through; }
+
+    .progress-copy {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      color: #65756a;
+      font-size: 13px;
+    }
+
+    .progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e8eee6;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: #4a8b5a;
+      transition: width 180ms ease;
+    }
+
+    .activity-count { margin: 0; font-size: 32px; font-weight: 800; }
+    .activity-copy { margin: 0; color: #65756a; }
+
+    .like-button {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #315f3d;
+      color: #fff;
+      padding: 9px 13px;
+      font-weight: 700;
+    }
+
+    .like-button:hover { background: #244b2e; }
+
+    @media (max-width: 680px) {
+      main { margin: 24px auto; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 420px) {
+      .course-form { align-items: stretch; flex-direction: column; }
+      .card-header, .card-content { padding: 16px; }
+      .collapse-button { flex: 0 0 auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <div>
+        <p>Student workspace</p>
+        <h1>My learning cards</h1>
+      </div>
+      <span class="week-tag">Week 11 · Components</span>
+    </header>
+
+    <div id="root"></div>
+  </main>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const startingCourses = [
+      { id: 1, title: "Web Programming" },
+      { id: 2, title: "Computer Networks" },
+      { id: 3, title: "Data Structures" }
+    ];
+
+    const startingGoals = [
+      { id: 1, title: "Review component props", done: true },
+      { id: 2, title: "Finish the weekly practice", done: false },
+      { id: 3, title: "Organize lecture notes", done: false }
+    ];
+
+    function Card({ id, kicker, title, children }) {
+      const [expanded, setExpanded] = useState(true);
+      const contentId = `card-content-${id}`;
+
+      return (
+        <article className="card">
+          <header className="card-header">
+            <div>
+              <p className="card-kicker">{kicker}</p>
+              <h2>{title}</h2>
+            </div>
+            <button
+              className="collapse-button"
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={contentId}
+              onClick={() => setExpanded(open => !open)}
+            >
+              {expanded ? "Collapse" : "Expand"}
+            </button>
+          </header>
+          <div className="card-content" id={contentId} hidden={!expanded}>
+            {children}
+          </div>
+        </article>
+      );
+    }
+
+    function App() {
+      const [courses, setCourses] = useState(startingCourses);
+      const [goals, setGoals] = useState(startingGoals);
+      const [courseName, setCourseName] = useState("");
+      const [formMessage, setFormMessage] = useState("");
+      const [appreciations, setAppreciations] = useState(4);
+      const completedGoals = goals.filter(goal => goal.done).length;
+      const progress = goals.length
+        ? Math.round((completedGoals / goals.length) * 100)
+        : 0;
+
+      function addCourse(event) {
+        event.preventDefault();
+        const title = courseName.trim();
+        if (!title) {
+          setFormMessage("Type a course name to add it.");
+          return;
+        }
+
+        setCourses(current => [...current, { id: Date.now(), title }]);
+        setCourseName("");
+        setFormMessage(`${title} added to your list.`);
+      }
+
+      function removeCourse(id) {
+        setCourses(current => current.filter(course => course.id !== id));
+      }
+
+      function toggleGoal(id) {
+        setGoals(current => current.map(goal =>
+          goal.id === id ? { ...goal, done: !goal.done } : goal
+        ));
+      }
+
+      return (
+        <div className="card-grid">
+          <Card id="profile" kicker="About" title="Student profile">
+            <p className="profile-name">Aswin Khanal</p>
+            <p className="profile-details">
+              Computer Engineering student at Gachon University.
+            </p>
+          </Card>
+
+          <Card id="courses" kicker="This semester" title="My courses">
+            <ul className="course-list">
+              {courses.map(course => (
+                <li className="course-item" key={course.id}>
+                  <span>{course.title}</span>
+                  <button
+                    className="remove-button"
+                    type="button"
+                    aria-label={`Remove ${course.title}`}
+                    onClick={() => removeCourse(course.id)}
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <form className="course-form" onSubmit={addCourse}>
+              <label htmlFor="course-name">New course name</label>
+              <input
+                id="course-name"
+                value={courseName}
+                onChange={event => setCourseName(event.target.value)}
+                placeholder="Add a course"
+              />
+              <button className="action-button" type="submit">Add course</button>
+            </form>
+            <p className="form-message" role="status" aria-live="polite">
+              {formMessage}
+            </p>
+          </Card>
+
+          <Card id="goals" kicker="Weekly plan" title="Study goals">
+            <div className="progress-copy">
+              <span>Completed goals</span>
+              <strong>{completedGoals} of {goals.length}</strong>
+            </div>
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-label="Weekly goal completion"
+              aria-valuemin="0"
+              aria-valuemax={goals.length}
+              aria-valuenow={completedGoals}
+            >
+              <div className="progress-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <ul className="goal-list" style={{ marginTop: 16 }}>
+              {goals.map(goal => (
+                <li className={`goal-item${goal.done ? " is-complete" : ""}`} key={goal.id}>
+                  <label className="goal-label">
+                    <input
+                      type="checkbox"
+                      checked={goal.done}
+                      onChange={() => toggleGoal(goal.id)}
+                    />
+                    <span>{goal.title}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card id="activity" kicker="Small wins" title="Study streak">
+            <p className="activity-count">{appreciations}</p>
+            <p className="activity-copy">days in a row spent learning</p>
+            <button
+              className="like-button"
+              type="button"
+              onClick={() => setAppreciations(count => count + 1)}
+            >
+              Celebrate today
+            </button>
+          </Card>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
