@@ -647,6 +647,21 @@
           ];
         }
 
+        const week14Two = weekly.find((folder) => folder.path === "week14_2");
+        if (week14Two) {
+          const week14Tasks = tasksByFolder[week14Two.path] || [];
+          if (!week14Tasks.some((task) => task.name === "practice-exercises.html")) {
+            tasksByFolder[week14Two.path] = [
+              ...week14Tasks,
+              {
+                name: "practice-exercises.html",
+                label: "Node.js Practice Exercises",
+                url: buildTaskUrl("week14_2", "practice-exercises.html")
+              }
+            ];
+          }
+        }
+
         return { weekly, other, tasksByFolder };
       } catch (error) {
         console.warn("Falling back to static folder list:", error);
@@ -671,6 +686,10 @@
               name: "student-grade-calculator.html",
               label: "Student Grade Calculator",
               url: buildTaskUrl("week14_2", "student-grade-calculator.html")
+            }, {
+              name: "nodejs-practice-exercises",
+              label: "Node.js Practice Exercises",
+              url: buildTaskUrl("week14_2", "practice-exercises.html")
             }]
           }
         };

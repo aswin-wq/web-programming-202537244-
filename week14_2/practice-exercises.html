@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aswin's Week 14.2 Node.js practice exercises and examples.">
+  <title>Node.js Practice Exercises | Week 14.2</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f1;
+      --ink: #19211e;
+      --muted: #68716d;
+      --line: #dce1da;
+      --green: #c6f36b;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(860px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 30px 0 64px;
+    }
+
+    a { color: inherit; }
+
+    .top-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 24px;
+      margin-bottom: 48px;
+      font-size: 14px;
+    }
+
+    .identity, .eyebrow {
+      color: var(--muted);
+      font: 12px/1.5 ui-monospace, monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .identity { margin: 0 0 12px; }
+    .eyebrow { margin: 0 0 10px; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 8vw, 58px);
+      line-height: 1.08;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 16px 0 32px;
+      color: var(--muted);
+    }
+
+    .exercise {
+      margin-top: 20px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .exercise h2 { margin: 0 0 10px; font-size: 20px; }
+    .exercise p { margin: 8px 0; }
+    .exercise ul { margin: 8px 0; padding-left: 22px; }
+
+    code, pre { font-family: ui-monospace, monospace; }
+    code { font-size: 0.92em; }
+
+    pre {
+      overflow-x: auto;
+      margin: 14px 0;
+      padding: 16px;
+      background: var(--ink);
+      color: var(--green);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 16px;
+    }
+
+    a:focus-visible {
+      outline: 2px solid #347d55;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 520px) {
+      main { width: min(100% - 28px, 860px); }
+      .exercise { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="top-links" aria-label="Page links">
+      <a href="../index.html">← Assignment archive</a>
+      <a href="https://github.com/aswin-wq/web-programming-202537244-">My GitHub repository</a>
+    </nav>
+
+    <header>
+      <p class="identity">Aswin · ID 202537244</p>
+      <p class="eyebrow">Week 14.2 / Node.js</p>
+      <h1>Practice exercises</h1>
+      <p class="intro">
+        Review file operations, CommonJS modules, and a small command-line
+        program. Each example is written for this Week 14.2 project.
+      </p>
+    </header>
+
+    <article class="exercise">
+      <h2>1. Compare synchronous and asynchronous file reads</h2>
+      <p>
+        A synchronous read pauses the current JavaScript execution until the
+        file is available. The promise-based read yields while I/O is pending,
+        so the process can continue other work.
+      </p>
+      <pre><code>const fs = require("node:fs");
+const { readFile } = require("node:fs/promises");
+
+const syncContents = fs.readFileSync("students.json", "utf8");
+
+async function readLater() {
+  const asyncContents = await readFile("students.json", "utf8");
+  console.log(asyncContents);
+}</code></pre>
+    </article>
+
+    <article class="exercise">
+      <h2>2. Export and import a CommonJS value</h2>
+      <p>
+        Add properties to <code>exports</code>, or assign a complete value to
+        <code>module.exports</code>. Replacing <code>exports</code> itself does
+        not replace the module's exported value.
+      </p>
+      <pre><code>// greeting.js
+module.exports = function greet(name) {
+  return `Hello, ${name}!`;
+};
+
+// app.js
+const greet = require("./greeting");
+console.log(greet("Aswin"));</code></pre>
+    </article>
+
+    <article class="exercise">
+      <h2>3. List files in a folder</h2>
+      <p>
+        Combine <code>readdir</code> and <code>stat</code> from
+        <code>node:fs/promises</code> to print only files and their sizes.
+      </p>
+      <pre><code>const fs = require("node:fs/promises");
+const path = require("node:path");
+
+async function listFiles(folder) {
+  for (const name of await fs.readdir(folder)) {
+    const filePath = path.join(folder, name);
+    const details = await fs.stat(filePath);
+    if (details.isFile()) {
+      console.log(`${name}: ${details.size} bytes`);
+    }
+  }
+}
+
+listFiles(".").catch(console.error);</code></pre>
+    </article>
+
+    <article class="exercise">
+      <h2>4. Keep installed dependencies out of Git</h2>
+      <p>
+        The <code>node_modules</code> directory is generated from
+        <code>package.json</code> and the lockfile. Ignore it so the repository
+        stores the dependency declaration rather than a local installation.
+      </p>
+      <pre><code># .gitignore
+node_modules/
+.env</code></pre>
+    </article>
+
+    <article class="exercise">
+      <h2>5. Extend the grade calculator</h2>
+      <p>
+        Add a student with three marks to <code>students.json</code>, run the
+        CLI, and confirm the average and letter grade in
+        <code>grades.json</code>.
+      </p>
+      <pre><code>node grades.js</code></pre>
+      <ul>
+        <li>A+: 95 and above</li>
+        <li>A: 90 to below 95</li>
+        <li>B: 80 to below 90</li>
+        <li>C: 70 to below 80</li>
+        <li>D: 60 to below 70; F: below 60</li>
+      </ul>
+      <nav class="resource-links" aria-label="Week 14.2 resources">
+        <a href="./student-grade-calculator.html">Open the live calculator</a>
+        <a href="https://github.com/aswin-wq/web-programming-202537244-/tree/main/week14_2">View Week 14.2 source</a>
+      </nav>
+    </article>
+  </main>
+</body>
+</html>
