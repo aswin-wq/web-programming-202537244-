@@ -139,7 +139,7 @@
       font: inherit;
     }
 
-    input:focus-visible, a:focus-visible {
+    input:focus-visible, a:focus-visible, button:focus-visible {
       outline: 2px solid #347d55;
       outline-offset: 2px;
     }
@@ -150,6 +150,24 @@
     }
 
     .grade { color: #347d55; }
+
+    .add-student {
+      margin-top: 16px;
+      padding: 9px 13px;
+      border: 1px solid var(--ink);
+      background: var(--green);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-student:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+
+    .student-name { width: 130px; }
 
     .summary {
       display: flex;
@@ -178,14 +196,14 @@
     <h1>Student Grade Calculator</h1>
     <p class="intro">
       Calculate each student’s average, assign a letter grade, and save the
-      results with the Node.js CLI. Edit any score below to try the same
-      calculation live in your browser.
+      results with the Node.js CLI. Edit scores or add a student below to try
+      the same calculation live in your browser.
     </p>
 
     <section class="challenge" aria-labelledby="challenge-title">
       <h2 id="challenge-title">The challenge</h2>
       <ol>
-        <li>Read five students and their three scores from <code>students.json</code>.</li>
+        <li>Read students and their three scores from <code>students.json</code>.</li>
         <li>Calculate the average and assign a grade for each student.</li>
         <li>Write the results to <code>grades.json</code> and print a table.</li>
       </ol>
@@ -221,6 +239,8 @@
           <tbody id="student-rows"></tbody>
         </table>
       </div>
+      <button class="add-student" id="add-student" type="button" disabled>+ Add student</button>
+      <p class="status">New rows are browser-only. Add students to <code>students.json</code> to include them in CLI results.</p>
       <p class="summary">
         <span>Class average</span>
         <output id="class-average">—</output>
@@ -232,6 +252,7 @@
     const rows = document.getElementById("student-rows");
     const status = document.getElementById("load-status");
     const classAverage = document.getElementById("class-average");
+    const addStudentButton = document.getElementById("add-student");
 
     function gradeFor(average) {
       if (average >= 95) return "A+";
@@ -243,9 +264,9 @@
     }
 
     function updateRow(row) {
-      const inputs = [...row.querySelectorAll("input")];
+      const inputs = [...row.querySelectorAll(".score-input")];
       const scores = inputs.map((input) => input.valueAsNumber);
-      const valid = inputs.every((input, index) => (
+      const valid = inputs.length === 3 && inputs.every((input, index) => (
         input.value !== ""
         && Number.isFinite(scores[index])
         && scores[index] >= 0
@@ -274,16 +295,52 @@
         ? averages.reduce((total, score) => total + score, 0) / averages.length
         : null;
       classAverage.textContent = average === null ? "—" : average.toFixed(2);
-      status.textContent = `${averages.length} of ${rows.children.length} students have valid scores.`;
+      status.textContent = `${averages.length} of ${rows.children.length} students have three valid marks.`;
       status.classList.toggle("error", averages.length !== rows.children.length);
     }
 
+    function createStudentRow(student, studentIndex) {
+      const row = document.createElement("tr");
+      const nameCell = document.createElement("td");
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "student-name";
+      nameInput.value = student.name || "";
+      nameInput.placeholder = "Student name";
+      nameInput.setAttribute("aria-label", `Student ${studentIndex + 1} name`);
+      nameInput.addEventListener("input", updateAll);
+      nameCell.append(nameInput);
+      row.append(nameCell);
+
+      student.scores.forEach((score, scoreIndex) => {
+        const cell = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "number";
+        input.className = "score-input";
+        input.min = "0";
+        input.max = "100";
+        input.step = "any";
+        input.value = score ?? "";
+        input.setAttribute("aria-label", `${student.name || `Student ${studentIndex + 1}`}, score ${scoreIndex + 1}`);
+        input.addEventListener("input", updateAll);
+        cell.append(input);
+        row.append(cell);
+      });
+
+      const average = document.createElement("td");
+      average.className = "average";
+      const grade = document.createElement("td");
+      grade.className = "grade";
+      row.append(average, grade);
+      return row;
+    }
+
     function renderStudents(students) {
-      if (!Array.isArray(students) || students.length !== 5) {
-        throw new Error("Expected five students in students.json.");
+      if (!Array.isArray(students) || students.length === 0) {
+        throw new Error("Expected at least one student in students.json.");
       }
 
-      rows.replaceChildren(...students.map((student, studentIndex) => {
+      const studentRows = students.map((student, studentIndex) => {
         if (
           !student
           || typeof student.name !== "string"
@@ -293,35 +350,20 @@
           throw new Error(`Invalid student data at row ${studentIndex + 1}.`);
         }
 
-        const row = document.createElement("tr");
-        const name = document.createElement("td");
-        name.textContent = student.name;
-        row.append(name);
-
-        student.scores.forEach((score, scoreIndex) => {
-          const cell = document.createElement("td");
-          const input = document.createElement("input");
-          input.type = "number";
-          input.min = "0";
-          input.max = "100";
-          input.step = "any";
-          input.value = score;
-          input.setAttribute("aria-label", `${student.name}, score ${scoreIndex + 1}`);
-          input.addEventListener("input", updateAll);
-          cell.append(input);
-          row.append(cell);
-        });
-
-        const average = document.createElement("td");
-        average.className = "average";
-        const grade = document.createElement("td");
-        grade.className = "grade";
-        row.append(average, grade);
-        return row;
-      }));
+        return createStudentRow(student, studentIndex);
+      });
+      rows.replaceChildren(...studentRows);
+      addStudentButton.disabled = false;
 
       updateAll();
     }
+
+    addStudentButton.addEventListener("click", () => {
+      const row = createStudentRow({ name: "", scores: ["", "", ""] }, rows.children.length);
+      rows.append(row);
+      updateAll();
+      row.querySelector(".student-name").focus();
+    });
 
     fetch("./students.json")
       .then((response) => {

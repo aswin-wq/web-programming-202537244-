@@ -24,8 +24,10 @@ Run the CLI calculator from this folder:
 node grades.js
 ```
 
-It reads five students from `students.json`, prints their averages and letter
+It reads one or more students from `students.json`, prints their averages and letter
 grades, and writes the results to `grades.json`. Grades are A+ for 95+, A for
 90+, B for 80+, C for 70+, D for 60+, and F below 60. Open
 `student-grade-calculator.html` in a browser for the live calculator; it reads
-the same student data file.
+the same student data file. Use **Add student** to enter another name and
+three scores in the browser; edit `students.json` to add a student to the CLI
+input.

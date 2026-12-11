@@ -14,8 +14,8 @@ function getGrade(average) {
 }
 
 function validateStudents(students) {
-  if (!Array.isArray(students) || students.length !== 5) {
-    throw new Error("students.json must contain exactly five students.");
+  if (!Array.isArray(students) || students.length === 0) {
+    throw new Error("students.json must contain at least one student.");
   }
 
   students.forEach((student, index) => {
