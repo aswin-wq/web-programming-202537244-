@@ -650,16 +650,22 @@
         const week14Two = weekly.find((folder) => folder.path === "week14_2");
         if (week14Two) {
           const week14Tasks = tasksByFolder[week14Two.path] || [];
+          const additionalTasks = [];
           if (!week14Tasks.some((task) => task.name === "practice-exercises.html")) {
-            tasksByFolder[week14Two.path] = [
-              ...week14Tasks,
-              {
-                name: "practice-exercises.html",
-                label: "Node.js Practice Exercises",
-                url: buildTaskUrl("week14_2", "practice-exercises.html")
-              }
-            ];
+            additionalTasks.push({
+              name: "practice-exercises.html",
+              label: "Node.js Practice Exercises",
+              url: buildTaskUrl("week14_2", "practice-exercises.html")
+            });
           }
+          if (!week14Tasks.some((task) => task.name === "portfolio/")) {
+            additionalTasks.push({
+              name: "portfolio/",
+              label: "Node.js Portfolio",
+              url: buildTaskUrl("week14_2", "portfolio/")
+            });
+          }
+          tasksByFolder[week14Two.path] = [...week14Tasks, ...additionalTasks];
         }
 
         return { weekly, other, tasksByFolder };
@@ -690,6 +696,10 @@
               name: "nodejs-practice-exercises",
               label: "Node.js Practice Exercises",
               url: buildTaskUrl("week14_2", "practice-exercises.html")
+            }, {
+              name: "portfolio/",
+              label: "Node.js Portfolio",
+              url: buildTaskUrl("week14_2", "portfolio/")
             }]
           }
         };

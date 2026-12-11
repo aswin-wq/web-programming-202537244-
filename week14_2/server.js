@@ -5,19 +5,35 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 
 const port = Number(process.env.PORT) || 3000;
-const projectRoot = path.resolve(__dirname, "..");
+const portfolioRoot = path.join(__dirname, "portfolio");
 const portfolioFiles = new Map([
   ["/portfolio/", {
-    path: path.join(projectRoot, "week10_1", "portfolio.html"),
+    path: path.join(portfolioRoot, "index.html"),
     contentType: "text/html; charset=utf-8"
   }],
+  ["/portfolio/index.html", {
+    path: path.join(portfolioRoot, "index.html"),
+    contentType: "text/html; charset=utf-8"
+  }],
+  ["/portfolio/app.js", {
+    path: path.join(portfolioRoot, "app.js"),
+    contentType: "text/javascript; charset=utf-8"
+  }],
   ["/portfolio/styles.css", {
-    path: path.join(projectRoot, "week10_1", "styles.css"),
+    path: path.join(portfolioRoot, "styles.css"),
     contentType: "text/css; charset=utf-8"
   }],
+  ["/portfolio/profile-photo.jpeg", {
+    path: path.join(portfolioRoot, "profile-photo.jpeg"),
+    contentType: "image/jpeg"
+  }],
   ["/portfolio/profile-placeholder.svg", {
-    path: path.join(projectRoot, "week10_1", "profile-placeholder.svg"),
+    path: path.join(portfolioRoot, "profile-placeholder.svg"),
     contentType: "image/svg+xml"
+  }],
+  ["/portfolio/README.md", {
+    path: path.join(portfolioRoot, "README.md"),
+    contentType: "text/markdown; charset=utf-8"
   }]
 ]);
 
@@ -55,14 +71,19 @@ const server = http.createServer(async (request, response) => {
     const portfolio = {
       name: "Khanal Aswin",
       studentId: "202537244",
+      serverTime: new Date().toISOString(),
       projects: [
         {
-          title: "Node.js HTTP Server",
-          description: "A built-in HTTP server with dotenv configuration and JSON routes."
+          title: "Node.js Portfolio API",
+          description: "A small Node.js HTTP server that supplies profile and project details to this portfolio.",
+          technologies: ["Node.js", "HTTP", "JSON"],
+          sourceUrl: "https://github.com/aswin-wq/web-programming-202537244-/blob/main/week14_2/server.js"
         },
         {
-          title: "Student Grade Calculator",
-          description: "A command-line tool that calculates averages and writes grade results to JSON."
+          title: "Student Grade Calculator CLI",
+          description: "A Node.js command-line tool that reads student scores, calculates grades, and writes the results to JSON.",
+          technologies: ["Node.js", "File system", "CLI"],
+          sourceUrl: "https://github.com/aswin-wq/web-programming-202537244-/tree/main/week14_2"
         }
       ]
     };
