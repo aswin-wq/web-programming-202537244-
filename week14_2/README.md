@@ -14,7 +14,13 @@ Set the listening port in a local `.env` file. Start from `.env.example`.
 | GET | `/` | `Welcome` |
 | GET | `/time` | Current time as JSON |
 | GET | `/data` | Contents of `data.json` |
+| GET | `/portfolio/` | Personal portfolio served by Node.js |
+| GET | `/api/portfolio` | Portfolio details and project data as JSON |
 | Other | Any other path | `404 Not Found` |
+
+Open `http://localhost:3000/portfolio/` while the server is running to see
+the portfolio load its project details from the Node.js API. The GitHub Pages
+version is static and cannot run this backend.
 
 ## Student Grade Calculator
 

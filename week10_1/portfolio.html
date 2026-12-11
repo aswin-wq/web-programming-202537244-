@@ -14,6 +14,7 @@
     <nav aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
+      <a href="#nodejs">Node.js</a>
       <a href="#projects">Projects</a>
     </nav>
   </header>
@@ -43,7 +44,21 @@
         <li>HTML</li>
         <li>CSS</li>
         <li>JavaScript</li>
+        <li>Node.js</li>
+        <li>npm</li>
       </ul>
+    </section>
+
+    <section class="content-section" id="nodejs" aria-labelledby="nodejs-title">
+      <h2 id="nodejs-title">Node.js in action</h2>
+      <p>
+        This section gets its project information from my Node.js server instead
+        of hardcoding it into the page.
+      </p>
+      <p class="api-status" id="node-api-status" role="status" aria-live="polite">
+        Loading portfolio data from Node.js…
+      </p>
+      <div class="project-grid" id="node-api-projects" aria-label="Projects loaded from Node.js"></div>
     </section>
 
     <section class="content-section" id="projects" aria-labelledby="projects-title">
@@ -63,9 +78,67 @@
             View project source
           </a>
         </article>
+        <article class="project-card">
+          <h3>Node.js Server &amp; Grade Calculator</h3>
+          <p>
+            A Node.js HTTP server with dotenv configuration, plus a CLI grade
+            calculator that reads and writes JSON data.
+          </p>
+          <a href="https://github.com/aswin-wq/web-programming-202537244-/tree/main/week14_2">
+            View project source
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://aswin-wq.github.io/web-programming-202537244-/week14_2/student-grade-calculator.html">
+            Try the live calculator
+          </a>
+        </article>
       </div>
     </section>
   </main>
+  <script>
+    const apiStatus = document.getElementById("node-api-status");
+    const apiProjects = document.getElementById("node-api-projects");
+
+    fetch("/api/portfolio")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`The portfolio API returned HTTP ${response.status}.`);
+        }
+        return response.json();
+      })
+      .then((portfolio) => {
+        if (
+          !portfolio
+          || typeof portfolio.name !== "string"
+          || typeof portfolio.studentId !== "string"
+          || !Array.isArray(portfolio.projects)
+        ) {
+          throw new Error("The portfolio API returned invalid data.");
+        }
+
+        const cards = portfolio.projects.map((project) => {
+          if (typeof project.title !== "string" || typeof project.description !== "string") {
+            throw new Error("The portfolio API returned an invalid project.");
+          }
+
+          const card = document.createElement("article");
+          card.className = "project-card";
+          const title = document.createElement("h3");
+          title.textContent = project.title;
+          const description = document.createElement("p");
+          description.textContent = project.description;
+          card.append(title, description);
+          return card;
+        });
+
+        apiProjects.replaceChildren(...cards);
+        apiStatus.textContent = `Connected to Node.js · ${portfolio.name} · ID ${portfolio.studentId}`;
+      })
+      .catch((error) => {
+        apiStatus.classList.add("api-error");
+        apiStatus.textContent = `Node.js backend unavailable. Run npm start in week14_2 and open http://localhost:3000/portfolio/. ${error.message}`;
+      });
+  </script>
   <footer>
     <p>Web Programming portfolio by Khanal Aswin.</p>
   </footer>

@@ -179,6 +179,17 @@ h2 {
   color: var(--muted);
 }
 
+.api-status {
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}
+
+.api-status.api-error {
+  border-color: #b24700;
+  color: #8e352b;
+}
+
 footer {
   padding: 24px 20px;
   color: var(--muted);
