@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice calculating student averages and letter grades with a live grade calculator.">
+  <title>Student Grade Calculator | Week 14.2</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f1;
+      --ink: #19211e;
+      --muted: #68716d;
+      --line: #dce1da;
+      --green: #c6f36b;
+      --white: #fff;
+      --coral: #ef7557;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(940px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+
+    a { color: inherit; }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font: 12px/1.4 ui-monospace, monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 8vw, 60px);
+      line-height: 1.05;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 18px 0 32px;
+      color: var(--muted);
+    }
+
+    .challenge, .calculator {
+      margin-top: 28px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    .challenge ol { margin: 0; padding-left: 22px; }
+    .challenge li + li { margin-top: 4px; }
+
+    .grade-scale {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .grade-scale span {
+      padding: 5px 9px;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .calculator-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    .calculator-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    caption {
+      padding: 0 0 10px;
+      color: var(--muted);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font: 11px ui-monospace, monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    td:first-child { font-weight: 700; }
+
+    input {
+      width: 76px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input:focus-visible, a:focus-visible {
+      outline: 2px solid #347d55;
+      outline-offset: 2px;
+    }
+
+    .average, .grade {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .grade { color: #347d55; }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    .status { color: var(--muted); font-size: 13px; }
+    .error { color: #a53d2a; }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 28px, 940px); }
+      .challenge, .calculator { padding: 16px; }
+      .back-link { margin-bottom: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="../">← Assignment archive</a>
+    <p class="eyebrow">Week 14.2 / Practice Challenge</p>
+    <h1>Student Grade Calculator</h1>
+    <p class="intro">
+      Calculate each student’s average, assign a letter grade, and save the
+      results with the Node.js CLI. Edit any score below to try the same
+      calculation live in your browser.
+    </p>
+
+    <section class="challenge" aria-labelledby="challenge-title">
+      <h2 id="challenge-title">The challenge</h2>
+      <ol>
+        <li>Read five students and their three scores from <code>students.json</code>.</li>
+        <li>Calculate the average and assign a grade for each student.</li>
+        <li>Write the results to <code>grades.json</code> and print a table.</li>
+      </ol>
+      <div class="grade-scale" aria-label="Grade thresholds">
+        <span>A+: 95+</span>
+        <span>A: 90–94.99</span>
+        <span>B: 80–89.99</span>
+        <span>C: 70–79.99</span>
+        <span>D: 60–69.99</span>
+        <span>F: below 60</span>
+      </div>
+    </section>
+
+    <section class="calculator" aria-labelledby="calculator-title">
+      <div class="calculator-heading">
+        <h2 id="calculator-title">Live calculator</h2>
+        <p>Scores must be from 0 to 100.</p>
+      </div>
+      <p class="status" id="load-status" role="status" aria-live="polite">Loading students…</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Edit the scores to update averages and grades instantly.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Score 1</th>
+              <th scope="col">Score 2</th>
+              <th scope="col">Score 3</th>
+              <th scope="col">Average</th>
+              <th scope="col">Grade</th>
+            </tr>
+          </thead>
+          <tbody id="student-rows"></tbody>
+        </table>
+      </div>
+      <p class="summary">
+        <span>Class average</span>
+        <output id="class-average">—</output>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const rows = document.getElementById("student-rows");
+    const status = document.getElementById("load-status");
+    const classAverage = document.getElementById("class-average");
+
+    function gradeFor(average) {
+      if (average >= 95) return "A+";
+      if (average >= 90) return "A";
+      if (average >= 80) return "B";
+      if (average >= 70) return "C";
+      if (average >= 60) return "D";
+      return "F";
+    }
+
+    function updateRow(row) {
+      const inputs = [...row.querySelectorAll("input")];
+      const scores = inputs.map((input) => input.valueAsNumber);
+      const valid = inputs.every((input, index) => (
+        input.value !== ""
+        && Number.isFinite(scores[index])
+        && scores[index] >= 0
+        && scores[index] <= 100
+      ));
+      const averageCell = row.querySelector(".average");
+      const gradeCell = row.querySelector(".grade");
+
+      if (!valid) {
+        averageCell.textContent = "—";
+        gradeCell.textContent = "—";
+        return null;
+      }
+
+      const average = Number((scores.reduce((total, score) => total + score, 0) / scores.length).toFixed(2));
+      averageCell.textContent = average.toFixed(2);
+      gradeCell.textContent = gradeFor(average);
+      return average;
+    }
+
+    function updateAll() {
+      const averages = [...rows.querySelectorAll("tr")]
+        .map(updateRow)
+        .filter((average) => average !== null);
+      const average = averages.length
+        ? averages.reduce((total, score) => total + score, 0) / averages.length
+        : null;
+      classAverage.textContent = average === null ? "—" : average.toFixed(2);
+      status.textContent = `${averages.length} of ${rows.children.length} students have valid scores.`;
+      status.classList.toggle("error", averages.length !== rows.children.length);
+    }
+
+    function renderStudents(students) {
+      if (!Array.isArray(students) || students.length !== 5) {
+        throw new Error("Expected five students in students.json.");
+      }
+
+      rows.replaceChildren(...students.map((student, studentIndex) => {
+        if (
+          !student
+          || typeof student.name !== "string"
+          || !Array.isArray(student.scores)
+          || student.scores.length !== 3
+        ) {
+          throw new Error(`Invalid student data at row ${studentIndex + 1}.`);
+        }
+
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        name.textContent = student.name;
+        row.append(name);
+
+        student.scores.forEach((score, scoreIndex) => {
+          const cell = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "number";
+          input.min = "0";
+          input.max = "100";
+          input.step = "any";
+          input.value = score;
+          input.setAttribute("aria-label", `${student.name}, score ${scoreIndex + 1}`);
+          input.addEventListener("input", updateAll);
+          cell.append(input);
+          row.append(cell);
+        });
+
+        const average = document.createElement("td");
+        average.className = "average";
+        const grade = document.createElement("td");
+        grade.className = "grade";
+        row.append(average, grade);
+        return row;
+      }));
+
+      updateAll();
+    }
+
+    fetch("./students.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(`Could not load students.json (HTTP ${response.status}).`);
+        return response.json();
+      })
+      .then(renderStudents)
+      .catch((error) => {
+        status.textContent = `${error.message} Serve this folder over HTTP to use the live calculator.`;
+        status.classList.add("error");
+        classAverage.textContent = "—";
+      });
+  </script>
+</body>
+</html>

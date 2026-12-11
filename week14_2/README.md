@@ -15,3 +15,17 @@ Set the listening port in a local `.env` file. Start from `.env.example`.
 | GET | `/time` | Current time as JSON |
 | GET | `/data` | Contents of `data.json` |
 | Other | Any other path | `404 Not Found` |
+
+## Student Grade Calculator
+
+Run the CLI calculator from this folder:
+
+```sh
+node grades.js
+```
+
+It reads five students from `students.json`, prints their averages and letter
+grades, and writes the results to `grades.json`. Grades are A+ for 95+, A for
+90+, B for 80+, C for 70+, D for 60+, and F below 60. Open
+`student-grade-calculator.html` in a browser for the live calculator; it reads
+the same student data file.
