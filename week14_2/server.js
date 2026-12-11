@@ -19,6 +19,10 @@ const portfolioFiles = new Map([
     path: path.join(portfolioRoot, "app.js"),
     contentType: "text/javascript; charset=utf-8"
   }],
+  ["/portfolio/portfolio-data.json", {
+    path: path.join(portfolioRoot, "portfolio-data.json"),
+    contentType: "application/json; charset=utf-8"
+  }],
   ["/portfolio/styles.css", {
     path: path.join(portfolioRoot, "styles.css"),
     contentType: "text/css; charset=utf-8"
@@ -68,28 +72,17 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (request.method === "GET" && pathname === "/api/portfolio") {
-    const portfolio = {
-      name: "Khanal Aswin",
-      studentId: "202537244",
-      serverTime: new Date().toISOString(),
-      projects: [
-        {
-          title: "Node.js Portfolio API",
-          description: "A small Node.js HTTP server that supplies profile and project details to this portfolio.",
-          technologies: ["Node.js", "HTTP", "JSON"],
-          sourceUrl: "https://github.com/aswin-wq/web-programming-202537244-/blob/main/week14_2/server.js"
-        },
-        {
-          title: "Student Grade Calculator CLI",
-          description: "A Node.js command-line tool that reads student scores, calculates grades, and writes the results to JSON.",
-          technologies: ["Node.js", "File system", "CLI"],
-          sourceUrl: "https://github.com/aswin-wq/web-programming-202537244-/tree/main/week14_2"
-        }
-      ]
-    };
+    try {
+      const contents = await fs.readFile(path.join(portfolioRoot, "portfolio-data.json"), "utf8");
+      const portfolio = JSON.parse(contents);
 
-    response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    response.end(JSON.stringify(portfolio));
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify({ ...portfolio, serverTime: new Date().toISOString() }));
+    } catch (error) {
+      console.error("Unable to read portfolio-data.json:", error);
+      response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Internal Server Error");
+    }
     return;
   }
 

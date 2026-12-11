@@ -611,6 +611,10 @@ p {
   color: #a24f39;
 }
 
+.node-api-status.is-offline {
+  color: #806334;
+}
+
 .node-api-time {
   margin: 0;
   color: var(--muted);

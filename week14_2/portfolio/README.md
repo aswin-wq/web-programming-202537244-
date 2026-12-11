@@ -11,5 +11,6 @@ npm start
 ```
 
 Then open [http://localhost:3000/portfolio/#nodejs](http://localhost:3000/portfolio/#nodejs).
-GitHub Pages can serve the page files, but the live API data requires the local
-Node.js server.
+The page uses the Node.js API locally and falls back to the saved
+`portfolio-data.json` preview when hosted on GitHub Pages, which cannot run the
+backend.

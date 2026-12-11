@@ -21,7 +21,8 @@ Set the listening port in a local `.env` file. Start from `.env.example`.
 Open `http://localhost:3000/portfolio/#nodejs` while the server is running to
 see the React portfolio load its profile and project details from the Node.js
 API. The portfolio files are in the `portfolio` folder. GitHub Pages serves
-the page but cannot run its backend; use the local Node.js server for live data.
+the saved portfolio preview but cannot run its backend; use the local Node.js
+server for live API data.
 
 ## Student Grade Calculator
 

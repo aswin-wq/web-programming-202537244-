@@ -209,46 +209,70 @@ function ProjectsPage() {
   );
 }
 
+function isValidPortfolioData(data) {
+  return Boolean(
+    data
+    && typeof data.name === "string"
+    && typeof data.studentId === "string"
+    && (data.serverTime === undefined
+      || (typeof data.serverTime === "string" && Number.isFinite(Date.parse(data.serverTime))))
+    && Array.isArray(data.projects)
+    && data.projects.every((project) => (
+      project
+      && typeof project.title === "string"
+      && typeof project.description === "string"
+      && Array.isArray(project.technologies)
+      && project.technologies.every((technology) => typeof technology === "string")
+      && typeof project.sourceUrl === "string"
+    ))
+  );
+}
+
 function NodePage() {
   const [portfolio, setPortfolio] = React.useState(null);
+  const [isConnected, setIsConnected] = React.useState(false);
   const [error, setError] = React.useState("");
 
   React.useEffect(() => {
     let active = true;
 
-    fetch("/api/portfolio")
-      .then((response) => {
+    async function loadPortfolio() {
+      let data;
+      let connected = true;
+
+      try {
+        const response = await fetch("/api/portfolio");
         if (!response.ok) {
           throw new Error(`The portfolio API returned HTTP ${response.status}.`);
         }
-        return response.json();
-      })
-      .then((data) => {
-        if (
-          !data
-          || typeof data.name !== "string"
-          || typeof data.studentId !== "string"
-          || typeof data.serverTime !== "string"
-          || !Number.isFinite(Date.parse(data.serverTime))
-          || !Array.isArray(data.projects)
-          || data.projects.some((project) => (
-            !project
-            || typeof project.title !== "string"
-            || typeof project.description !== "string"
-            || !Array.isArray(project.technologies)
-            || typeof project.sourceUrl !== "string"
-          ))
-        ) {
+        data = await response.json();
+        if (!isValidPortfolioData(data)) {
           throw new Error("The portfolio API returned invalid data.");
         }
-
-        if (active) setPortfolio(data);
-      })
-      .catch((requestError) => {
-        if (active) {
-          setError(`Start the Node.js server with npm start to load live data. ${requestError.message}`);
+      } catch (apiError) {
+        connected = false;
+        const fallbackResponse = await fetch("portfolio-data.json").catch((fallbackError) => {
+          throw new Error(`The API request failed (${apiError.message}) and saved portfolio data could not be loaded (${fallbackError.message}).`);
+        });
+        if (!fallbackResponse.ok) {
+          throw new Error(`The API request failed (${apiError.message}) and saved portfolio data returned HTTP ${fallbackResponse.status}.`);
         }
-      });
+
+        data = await fallbackResponse.json();
+        if (!isValidPortfolioData(data)) {
+          throw new Error("The saved portfolio data is invalid.");
+        }
+      }
+
+      if (active) {
+        setPortfolio(data);
+        setIsConnected(connected);
+      }
+    }
+
+    loadPortfolio().catch((requestError) => {
+      if (active) setError(`Could not load portfolio data. ${requestError.message}`);
+    });
 
     return () => {
       active = false;
@@ -267,12 +291,18 @@ function NodePage() {
         h("h2", { id: "node-api-title" }, "Node.js portfolio API")
       ),
       h("div", null,
-        h("p", { className: `node-api-status${error ? " is-error" : ""}`, role: "status", "aria-live": "polite" },
+        h("p", {
+          className: `node-api-status${error ? " is-error" : portfolio && !isConnected ? " is-offline" : ""}`,
+          role: "status",
+          "aria-live": "polite"
+        },
           error || (portfolio
-            ? `Connected · ${portfolio.name} · ID ${portfolio.studentId}`
+            ? (isConnected
+              ? `Connected · ${portfolio.name} · ID ${portfolio.studentId}`
+              : "Static preview · run npm start in week14_2 for live API data.")
             : "Connecting to the Node.js server…")
         ),
-        portfolio && h("p", { className: "node-api-time" },
+        portfolio && portfolio.serverTime && h("p", { className: "node-api-time" },
           "Server time: ",
           h("time", { dateTime: portfolio.serverTime }, new Date(portfolio.serverTime).toLocaleString())
         )
@@ -280,8 +310,8 @@ function NodePage() {
     ),
     portfolio && h("section", { className: "node-api-projects", "aria-labelledby": "node-projects-title" },
       h("div", { className: "page-heading" },
-        h("p", { className: "eyebrow" }, "Sent by the backend"),
-        h("h2", { id: "node-projects-title" }, "Projects from the API")
+        h("p", { className: "eyebrow" }, isConnected ? "Sent by the backend" : "Saved portfolio data"),
+        h("h2", { id: "node-projects-title" }, isConnected ? "Projects from the API" : "Portfolio projects")
       ),
       h("div", { className: "node-api-grid" },
         portfolio.projects.map((project) => h("article", { className: "node-api-card", key: project.title },
