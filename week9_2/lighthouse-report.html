@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Week 9.2 Lighthouse report with the supplied performance screenshot.">
-  <title>Week 9.2 Lighthouse Report</title>
+  <meta name="description" content="Initial and final Lighthouse Performance results for the published Book Search app.">
+  <title>Week 9.2 Lighthouse Performance Report</title>
   <style>
     :root {
       color-scheme: light;
@@ -39,8 +39,16 @@
     a { color: #2444a1; }
     a:focus-visible { outline: 3px solid #d08b00; outline-offset: 3px; }
 
+    .scores,
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
     figure {
-      margin: 16px 0;
+      margin: 0;
       border: 1px solid var(--line);
       border-radius: 8px;
       overflow: hidden;
@@ -72,15 +80,22 @@
     }
 
     .note { color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .scores,
+      .screenshots {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
       <p>Web Programming - Week 9.2</p>
-      <h1>Lighthouse Report</h1>
+      <h1>Lighthouse Performance Report</h1>
       <p>
-        Performance screenshot target:
+        Target:
         <a href="https://aswin-wq.github.io/web-programming-202537244-/week7/index.html">
           published Week 7 Book Search app
         </a>
@@ -89,21 +104,45 @@
 
     <section aria-labelledby="results-heading">
       <h2 id="results-heading">Lighthouse Performance Result</h2>
-      <p class="score">
-        <strong>100</strong>
-        Performance score shown in the supplied Chrome Lighthouse screenshot
-      </p>
-      <figure>
-        <img
-          src="lighthouse-performance.png"
-          alt="Chrome showing the published Week 7 Book Search app beside a Lighthouse Performance score of 100."
-        >
-        <figcaption>Performance audit on the published Book Search app</figcaption>
-      </figure>
+      <div class="scores" aria-label="Initial and final Lighthouse Performance scores">
+        <div class="score">
+          <strong>100</strong>
+          Initial Performance score shown in the supplied screenshot
+        </div>
+        <div class="score">
+          <strong>100</strong>
+          Final Performance score from the fresh Lighthouse audit
+        </div>
+      </div>
+      <div class="screenshots">
+        <figure>
+          <img
+            src="initial-book-search-performance.png"
+            alt="Initial Chrome screenshot of the published Book Search app with a Lighthouse Performance score of 100."
+          >
+          <figcaption>Initial performance screenshot</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="final-book-search-performance.png"
+            alt="Final Lighthouse Performance report for the published Book Search app showing score 100 and its URL."
+          >
+          <figcaption>Final Lighthouse Performance report</figcaption>
+        </figure>
+      </div>
       <p class="note">
-        The address bar in the screenshot shows the published GitHub Pages URL.
-        This records the score visible in the supplied screenshot and may not
-        reflect current performance.
+        Both captures are for the same published Book Search URL. The final
+        score is from a fresh Lighthouse run; performance scores may vary
+        between runs.
+      </p>
+    </section>
+
+    <section aria-labelledby="method-heading">
+      <h2 id="method-heading">Method and Scope</h2>
+      <p>
+        The final audit used Lighthouse 13.7.0 with mobile emulation. Open the
+        <a href="./book-search-final.report.html">full final Lighthouse report</a>
+        for metrics and diagnostics.
       </p>
     </section>
 
