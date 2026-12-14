@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Week 9.1 Lighthouse performance screenshot of the published Book Search app.">
+  <title>Week 9.1 Lighthouse Performance Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5b6475;
+      --paper: #f4f6fb;
+      --surface: #fff;
+      --line: #d9deea;
+      --good: #176b3a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      padding: clamp(24px, 5vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    h1 { margin-top: 0; }
+    h2 { margin-top: 36px; }
+    a { color: #2444a1; }
+    a:focus-visible { outline: 3px solid #d08b00; outline-offset: 3px; }
+
+    figure {
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      padding: 10px 12px;
+      background: #eef1f8;
+      font-weight: 700;
+    }
+
+    .score {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #e7f6ed;
+      color: var(--good);
+    }
+
+    .score strong {
+      display: block;
+      font-size: 2rem;
+    }
+
+    .note { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Web Programming - Week 9.1</p>
+      <h1>Lighthouse Performance Report</h1>
+      <p>
+        Target:
+        <a href="https://aswin-wq.github.io/web-programming-202537244-/week7/index.html">
+          published Week 7 Book Search app
+        </a>
+      </p>
+    </header>
+
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">Lighthouse Performance Result</h2>
+      <p class="score">
+        <strong>100</strong>
+        Performance score shown in the supplied Chrome Lighthouse screenshot
+      </p>
+      <figure>
+        <img
+          src="lighthouse-performance.png"
+          alt="Chrome showing the published Week 7 Book Search app beside a Lighthouse Performance score of 100."
+        >
+        <figcaption>Performance audit on the published Book Search app</figcaption>
+      </figure>
+      <p class="note">
+        The address bar in the screenshot shows the published GitHub Pages URL.
+        This records the score visible in the supplied screenshot; it is not a
+        downloadable Lighthouse report or a guarantee of current performance.
+      </p>
+    </section>
+
+    <section aria-labelledby="related-heading">
+      <h2 id="related-heading">Related report</h2>
+      <p>
+        <a href="./accessibility-report.html">View the Week 9.1 Accessibility report</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
