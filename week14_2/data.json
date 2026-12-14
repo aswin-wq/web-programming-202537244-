@@ -1,4 +1,7 @@
 {
   "message": "Hello from data.json",
+  "name": "Khanal Aswin",
+  "program": "Computer Engineering",
+  "university": "Gachon University",
   "items": ["Node.js", "HTTP", "JSON"]
 }
