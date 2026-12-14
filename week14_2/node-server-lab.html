@@ -60,6 +60,13 @@
       color: var(--muted);
     }
 
+    .local-note {
+      margin: -20px 0 32px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--green);
+      background: var(--white);
+    }
+
     section {
       margin-top: 32px;
       padding-top: 20px;
@@ -114,18 +121,23 @@
       A small HTTP server built with Node.js. It serves a welcome message,
       the current time, and JSON data from a file.
     </p>
+    <p class="local-note">
+      GitHub Pages serves this page as static HTML and cannot run the Node.js
+      server. Start the server below to try these routes on your computer.
+      The links open <code>localhost:3000</code>.
+    </p>
 
     <section aria-labelledby="routes-title">
       <h2 id="routes-title">Routes</h2>
       <dl class="routes">
         <dt><code>GET /</code></dt>
-        <dd><code>200</code> — Welcome</dd>
+        <dd><code>200</code> — Welcome · <a href="http://localhost:3000/">Try locally</a></dd>
         <dt><code>GET /time</code></dt>
-        <dd><code>200</code> — Current time as JSON</dd>
+        <dd><code>200</code> — Current time as JSON · <a href="http://localhost:3000/time">Try locally</a></dd>
         <dt><code>GET /data</code></dt>
-        <dd><code>200</code> — Contents of <code>data.json</code></dd>
+        <dd><code>200</code> — Contents of <code>data.json</code> · <a href="http://localhost:3000/data">Try locally</a></dd>
         <dt>Other paths</dt>
-        <dd><code>404</code> — Not Found</dd>
+        <dd><code>404</code> — Not Found · <a href="http://localhost:3000/not-found">Try locally</a></dd>
       </dl>
     </section>
 
