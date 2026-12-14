@@ -111,6 +111,6 @@ const server = http.createServer(async (request, response) => {
   response.end("Not Found");
 });
 
-server.listen(port, () => {
-  console.log(`Server listening on http://localhost:${port}`);
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Server listening on port ${port}`);
 });

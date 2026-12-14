@@ -9,6 +9,19 @@ npm start
 
 Set the listening port in a local `.env` file. Start from `.env.example`.
 
+## Deploy the live Node.js server
+
+The repository root contains a Render Blueprint configured for this project.
+In Render, create a Blueprint from this repository's `main` branch and deploy
+the `web-programming-202537244-node-server` service. The public route links on
+the lab page use:
+
+`https://web-programming-202537244-node-server.onrender.com`
+
+The service uses Render's `PORT` setting and listens on `0.0.0.0`. Free
+services can sleep when idle, so the first request after inactivity may take a
+little time to respond.
+
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/` | `Welcome` |

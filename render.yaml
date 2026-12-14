@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: web-programming-202537244-node-server
+    runtime: node
+    plan: free
+    rootDir: week14_2
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
