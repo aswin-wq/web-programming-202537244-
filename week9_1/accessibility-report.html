@@ -39,6 +39,14 @@
     a { color: #2444a1; }
     a:focus-visible { outline: 3px solid #d08b00; outline-offset: 3px; }
 
+    .scores,
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
     .skip-link {
       position: absolute;
       top: 8px;
@@ -55,10 +63,23 @@
     .skip-link:focus { transform: translateY(0); }
 
     figure {
-      margin: 16px 0;
+      margin: 0;
       border: 1px solid var(--line);
       border-radius: 8px;
       overflow: hidden;
+    }
+
+    .score {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #e7f6ed;
+      color: var(--good);
+    }
+
+    .score strong {
+      display: block;
+      font-size: 2rem;
     }
 
     figure img {
@@ -73,17 +94,11 @@
       font-weight: 700;
     }
 
-    .score {
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #e7f6ed;
-      color: var(--good);
-    }
-
-    .score strong {
-      display: block;
-      font-size: 2rem;
+    @media (max-width: 600px) {
+      .scores,
+      .screenshots {
+        grid-template-columns: 1fr;
+      }
     }
 
     .note { color: var(--muted); }
@@ -105,35 +120,52 @@
 
     <section aria-labelledby="results-heading">
       <h2 id="results-heading">Lighthouse Accessibility Result</h2>
-      <p class="score">
-        <strong>100</strong>
-        Initial Accessibility score shown in the supplied Chrome Lighthouse screenshot
-      </p>
-      <figure>
-        <img
-          src="initial-accessibility.png"
-          alt="Chrome showing the published Week 9.1 Accessibility Audit Report beside a Lighthouse Accessibility score of 100."
-        >
-        <figcaption>Initial audit on the published Week 9.1 report page</figcaption>
-      </figure>
+      <div class="scores" aria-label="Initial and final Lighthouse Accessibility scores">
+        <div class="score">
+          <strong>100</strong>
+          Initial Accessibility score shown in the supplied screenshot
+        </div>
+        <div class="score">
+          <strong>100</strong>
+          Final Accessibility score from the published-page audit
+        </div>
+      </div>
+      <div class="screenshots">
+        <figure>
+          <img
+            src="initial-accessibility.png"
+            alt="Initial Chrome screenshot of the published Week 9.1 report page with a Lighthouse Accessibility score of 100."
+          >
+          <figcaption>Initial audit before adding the skip link</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="final-accessibility.png"
+            alt="Final Lighthouse Accessibility report screenshot showing the published Week 9.1 report URL and a score of 100."
+          >
+          <figcaption>Final Lighthouse audit after adding the skip link</figcaption>
+        </figure>
+      </div>
       <p class="note">
-        The address bar in the screenshot shows the published GitHub Pages URL.
-        The Lighthouse panel is auditing this report page, not the Project
-        Archive landing page. A final capture will be added after this updated
-        page is published and audited at the same URL.
+        Both captures show the same published GitHub Pages URL. The final image
+        is from a fresh Lighthouse audit of this report page after the skip
+        link was added.
       </p>
     </section>
 
     <section aria-labelledby="scope-heading">
       <h2 id="scope-heading">Method and Scope</h2>
       <p>
-        This page records the Accessibility score visible in the supplied
-        screenshot. It is screenshot evidence, not a downloadable Lighthouse
-        report or a claim that every accessibility concern has been tested.
+        Lighthouse 13.7.0 ran the Accessibility category against this published
+        page. The initial image is the original supplied screenshot; the final
+        image is from the fresh audit linked below. A high automated score does
+        not mean every accessibility concern has been tested.
         Keyboard, screen-reader, contrast, and zoom checks still require
         manual review.
       </p>
       <p>
+        <a href="./final-lighthouse.report.html">Open the final Lighthouse report</a>
+        ·
         <a href="./lighthouse-report.html">View the Lighthouse Performance report</a>
       </p>
     </section>
